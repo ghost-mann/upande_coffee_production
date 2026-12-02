@@ -1,0 +1,618 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upande · Coffee · Field Production</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same tokens as /coffee-dashboard (Upande ink + roast ramp); nursery adds a leaf green accent for living plants */
+:root{
+  --ink:#0a0a0a;--ink-1:#1a1a18;--ink-2:#2a2a26;--ink-3:#3a3a34;--ink-4:#5a5a52;--ink-mute:#8a8780;--ink-faint:#b8b6ae;
+  --bg:#f4f3ef;--surface:#fafaf6;--surface-2:#ffffff;--hairline:rgba(10,10,10,0.06);
+  --shadow-card:0 1px 0 rgba(10,10,10,0.04),0 8px 32px -16px rgba(10,10,10,0.10);
+  --shadow-hover:0 1px 0 rgba(10,10,10,0.05),0 14px 32px -18px rgba(10,10,10,0.16);
+  --acc-100:#f2e9dc;--acc-200:#e3d2b7;--acc-300:#c9a878;--acc-400:#a8824d;--acc-500:#8a6437;--acc-600:#6f4e29;--acc-700:#53381c;
+  --leaf-100:#e6efe3;--leaf-300:#9cbf8f;--leaf-500:#4f7f45;--leaf-700:#2f5229;
+  --warn:#d9962e;--neg:#c4302b;--pos:#3f8f4f;
+  --grad-ink:linear-gradient(135deg,#0a0a0a 0%,#3a3a34 100%);
+  --meta:'DM Sans',-apple-system,'Segoe UI',sans-serif;
+  --sans:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --sbw:214px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);font-size:14px;color:var(--ink-3);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;padding-left:calc(var(--sbw) + 26px)}
+a{color:inherit}
+:where(button,a):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* rail */
+.sidebar{position:fixed;left:16px;top:16px;bottom:16px;width:var(--sbw);background:var(--surface-2);border-radius:14px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;padding:16px 10px;z-index:50}
+.sidebar__logo{display:flex;align-items:center;gap:9px;padding:4px 8px;margin-bottom:14px;text-decoration:none;white-space:nowrap;overflow:hidden;font:600 13px var(--sans);color:var(--ink)}
+.sidebar__logo img{height:26px;width:26px}
+.sidebar__nav{flex:1;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.snav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font:500 11.5px var(--sans);color:var(--ink-4);cursor:pointer;border:0;background:transparent;text-align:left;white-space:nowrap;width:100%;text-decoration:none}
+.snav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.snav:hover{background:rgba(10,10,10,0.05);color:var(--ink)}
+.snav.on{background:linear-gradient(135deg,var(--acc-600),var(--acc-700));color:#fafaf6}
+.sb-sec{padding:12px 10px 5px;font:500 8px var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-mute)}
+.sidebar__foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--hairline);padding:12px 6px 2px}
+.avatar{width:27px;height:27px;border-radius:50%;background:var(--grad-ink);color:#fafaf6;display:grid;place-items:center;font-weight:600;font-size:11px;flex:none}
+.sidebar__who{min-width:0;flex:1}
+.sidebar__who .nm{font:600 11px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar__who .em{font:400 9px var(--sans);color:var(--ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deskbtn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px;border:1px solid var(--hairline);border-radius:8px;color:var(--ink-mute);text-decoration:none}
+.deskbtn:hover{background:rgba(10,10,10,.045);color:var(--ink)}
+.deskbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.page{max-width:1480px;margin:0;padding:30px 36px 72px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tpill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 12px;background:var(--surface-2);border-radius:999px;box-shadow:var(--shadow-card);font:500 12px var(--sans);color:var(--ink);min-width:0}
+.tpill>svg{width:15px;height:15px;stroke:var(--acc-500);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tsel{border:0;background:transparent;font:inherit;color:inherit;padding:0;cursor:pointer;outline:none;max-width:170px}
+.tdate{border:0;background:transparent;font:inherit;color:inherit;outline:none;width:122px;cursor:pointer}
+.tsep{color:var(--ink-mute);font-size:12px}
+.iconbtn{width:38px;height:38px;border:0;background:var(--surface-2);border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink-4);box-shadow:var(--shadow-card)}
+.iconbtn:hover{color:var(--ink);background:#f0efe9}
+.iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--grad-ink);color:#fafaf6;font:600 11.5px var(--sans);padding:9px 16px;border-radius:999px;cursor:pointer;text-decoration:none;box-shadow:0 4px 14px rgba(10,10,10,.2)}
+.btn--ghost{background:rgba(10,10,10,0.05);color:var(--ink);box-shadow:none}
+
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--hairline);margin-bottom:24px}
+.pagehead__eyebrow{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:2px;color:var(--ink-mute)}
+.pagehead__title{margin:4px 0 0;font:600 32px/1.05 var(--sans);color:var(--ink);letter-spacing:-.6px}
+.pagehead__sub{margin:6px 0 0;font:400 12.5px var(--meta);color:var(--ink-mute)}
+.pagehead__tools{display:flex;gap:8px;flex-wrap:wrap}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface-2);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+.kpi__label{font:500 10px var(--sans);text-transform:uppercase;letter-spacing:1.6px;color:var(--ink-mute)}
+.kpi__value{font:600 28px/1 var(--sans);color:var(--ink);letter-spacing:-1px;margin-top:10px;font-feature-settings:"tnum"}
+.kpi__unit{font:400 11.5px var(--meta);color:var(--ink-mute);margin-top:7px}
+.kpi--alert .kpi__value{color:var(--neg)}
+.kpi--good .kpi__value{color:var(--leaf-700)}
+.kpi__meter{height:6px;background:rgba(10,10,10,.06);border-radius:99px;margin-top:10px;overflow:hidden}
+.kpi__meter i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf-300),var(--leaf-700));border-radius:99px}
+
+.card{background:var(--surface-2);border-radius:14px;box-shadow:var(--shadow-card);padding:20px 22px;margin-bottom:20px;min-width:0}
+.card__head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.card__head h3{margin:0;font:600 14.5px var(--sans);color:var(--ink);letter-spacing:-.2px}
+.card__head .meta{font:400 11.5px var(--meta);color:var(--ink-mute)}
+.row-2{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.row-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.row-2>*,.row-2-eq>*,.row-3>*{min-width:0}
+
+.tbl{width:100%;border-collapse:collapse;font-feature-settings:"tnum"}
+.tbl th{text-align:left;font:500 8.5px var(--sans);text-transform:uppercase;letter-spacing:1px;color:var(--ink-mute);padding:0 10px 9px;white-space:nowrap}
+.tbl td{padding:9px 10px;border-top:1px solid var(--hairline);font:400 13px var(--meta);color:var(--ink-2);vertical-align:top}
+.tbl tr:hover td{background:rgba(10,10,10,0.02)}
+.tbl .num{text-align:right;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.tbl a{text-decoration:none;border-bottom:1px dotted var(--ink-faint)}
+.tbl tr.clickable{cursor:pointer}
+.tbl--nw td{white-space:nowrap}
+.tbl tr.detail td{background:var(--surface);padding:14px 16px;white-space:normal}
+.tblwrap{overflow-x:auto}
+.tbl tfoot td{font-weight:600;color:var(--ink)}
+
+.pill{display:inline-block;font:600 8.5px var(--sans);letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:99px;white-space:nowrap;background:#f0efe9;color:var(--ink-4)}
+.pill--leaf{background:var(--leaf-100);color:var(--leaf-700)}
+.pill--acc{background:var(--acc-100);color:var(--acc-700)}
+.pill--warn{background:#fbf0dc;color:#8a5b12}
+.pill--neg{background:#fbe6e5;color:#8e2320}
+.pill--ink{background:var(--ink-2);color:#fafaf6}
+
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar{display:grid;grid-template-columns:minmax(80px,140px) 1fr auto;gap:12px;align-items:center;font:500 12px var(--sans);color:var(--ink-3)}
+.hbar__lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar__track{height:10px;background:rgba(10,10,10,.05);border-radius:99px;overflow:hidden}
+.hbar__track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-300),var(--acc-700))}
+.hbar__val{font:600 12px var(--mono);color:var(--ink);text-align:right;min-width:60px}
+
+/* allocation tracks: target box, reserved fill, dispatched fill */
+.alloc{display:grid;gap:18px}
+.alloc__row{display:grid;gap:6px}
+.alloc__top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 13px var(--sans);color:var(--ink)}
+.alloc__top small{font:400 11.5px var(--meta);color:var(--ink-mute)}
+.alloc__track{position:relative;height:14px;border-radius:99px;background:rgba(10,10,10,.05);overflow:hidden}
+.alloc__track .r{position:absolute;left:0;top:0;bottom:0;background:var(--acc-300);border-radius:99px}
+.alloc__track .d{position:absolute;left:0;top:0;bottom:0;background:var(--leaf-500);border-radius:99px}
+.alloc__track.over{box-shadow:inset 0 0 0 2px var(--neg)}
+.alloc__legend{display:flex;gap:14px;font:400 11px var(--meta);color:var(--ink-mute);flex-wrap:wrap}
+.alloc__legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* beds */
+.sections{display:grid;gap:22px}
+.section h4{margin:0 0 10px;font:600 12px var(--sans);text-transform:uppercase;letter-spacing:1.4px;color:var(--ink-mute)}
+.bedgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.bed{background:var(--surface-2);border-radius:12px;box-shadow:var(--shadow-card);padding:14px 16px;display:grid;gap:8px;border-top:4px solid var(--ink-faint)}
+.bed--Seed-Bed{border-top-color:var(--acc-300)}
+.bed--Potting-Bed{border-top-color:var(--leaf-300)}
+.bed--Hardening{border-top-color:var(--leaf-700)}
+.bed--Sick-Bed{border-top-color:var(--warn)}
+.bed--Quarantine{border-top-color:var(--neg)}
+.bed__head{display:flex;justify-content:space-between;align-items:baseline}
+.bed__code{font:600 15px var(--sans);color:var(--ink)}
+.bed__type{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:1px;color:var(--ink-mute)}
+.bed__count{font:600 13px var(--mono);color:var(--ink)}
+.bed__count small{font:400 11px var(--meta);color:var(--ink-mute)}
+.bed__meter{height:6px;border-radius:99px;background:rgba(10,10,10,.06);overflow:hidden}
+.bed__meter i{display:block;height:100%;background:var(--leaf-500)}
+.bed__lots{display:flex;flex-direction:column;gap:4px;font:400 11.5px var(--meta);color:var(--ink-3)}
+.bed__lots a{text-decoration:none}
+.bed__lots .lotline{display:flex;justify-content:space-between;gap:6px}
+.bed--empty{opacity:.6}
+
+/* charts */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:400 10px var(--meta);fill:var(--ink-mute)}
+.chart .axis-title{font:500 9.5px var(--sans);fill:var(--ink-4);letter-spacing:.6px;text-transform:uppercase}
+.chart .grid{stroke:rgba(10,10,10,.07)}
+.chart .axis{stroke:rgba(10,10,10,.25)}
+.chart .val{font:500 9.5px var(--mono);fill:var(--ink-3)}
+
+/* timeline inside a lot */
+.steps{display:grid;grid-template-columns:repeat(8,minmax(90px,1fr));gap:8px;overflow-x:auto}
+.step{border-radius:10px;background:var(--surface-2);padding:10px 12px;box-shadow:var(--shadow-card);font:400 11.5px var(--meta)}
+.step b{display:block;font:600 11.5px var(--sans);color:var(--ink);margin-bottom:4px}
+.step--done{border-left:3px solid var(--leaf-500)}
+.step--late{border-left:3px solid var(--warn)}
+.step--due{border-left:3px solid var(--neg)}
+.step--todo{border-left:3px solid var(--ink-faint);opacity:.75}
+
+.tabs{display:inline-flex;gap:3px;margin-bottom:18px;background:rgba(10,10,10,0.04);padding:4px;border-radius:999px;max-width:100%;overflow-x:auto}
+.tab{background:transparent;border:0;font:500 12px var(--sans);color:var(--ink-4);padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--grad-ink);color:#fafaf6}
+
+.view{display:none}.view.on{display:block}
+.loading{display:flex;align-items:center;gap:10px;padding:22px;color:var(--ink-mute);font:500 12.5px var(--sans)}
+.spin{width:15px;height:15px;border:2px solid var(--hairline);border-top-color:var(--ink);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.emptybox{padding:22px;text-align:center;color:var(--ink-mute);font:400 13px var(--meta)}
+.err{background:#fbe6e5;color:#8e2320;border-radius:10px;padding:12px 16px;margin-bottom:16px;font:500 12.5px var(--sans)}
+.note{font:400 11.5px var(--meta);color:var(--ink-mute);margin-top:10px}
+
+@media (max-width:1080px){
+  body{--sbw:64px}
+  .snav span,.sb-sec,.sidebar__who,.sidebar__logo span{display:none}
+  .sidebar{padding:16px 8px}
+  .snav{justify-content:center;padding:9px 0}
+  .sidebar__foot{flex-direction:column;gap:8px;padding:12px 0 2px}
+  .deskbtn{margin-left:0}
+  .row-2,.row-2-eq,.row-3{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  body{padding-left:0;padding-bottom:86px}
+  .page{padding:18px 16px 40px}
+  .sidebar{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:62px;flex-direction:row;align-items:center;padding:6px 8px;gap:6px}
+  .sidebar__logo,.sb-sec,.sidebar__foot .avatar{display:none}
+  .sidebar__nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:4px}
+  .snav{width:auto;flex:none;padding:12px}
+  .sidebar__foot{border-top:0;border-left:1px solid var(--hairline);padding:0 0 0 8px;flex-direction:row}
+  .pagehead__title{font-size:26px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi__value{font-size:22px}
+}
+</style>
+<style>
+/* field production additions */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:fs}
+.flow a{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px 14px 12px;border-radius:12px;background:var(--surface);text-decoration:none;border:1px solid var(--hairline);transition:box-shadow .18s ease,transform .18s ease}
+.flow a:hover{box-shadow:var(--shadow-hover);transform:translateY(-1px)}
+.flow a::before{counter-increment:fs;content:counter(fs);position:absolute;top:10px;right:12px;font:600 10px var(--mono);color:var(--ink-faint)}
+.flow b{font:600 12.5px var(--sans);color:var(--ink)}
+.flow span{font:400 11px var(--meta);color:var(--ink-mute);line-height:1.35}
+.flow em{font:600 15px var(--mono);font-style:normal;color:var(--acc-600);margin-top:2px}
+.gantt{display:grid;gap:7px;font:400 11.5px var(--meta)}
+.gantt__row{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:12px;align-items:center}
+.gantt__lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 12px var(--sans);color:var(--ink-3)}
+.gantt__track{position:relative;height:16px;background:rgba(10,10,10,.04);border-radius:5px}
+.gantt__bar{position:absolute;top:2px;bottom:2px;border-radius:4px;background:linear-gradient(90deg,var(--acc-300),var(--acc-600))}
+.gantt__bar--2{background:linear-gradient(90deg,var(--leaf-300),var(--leaf-500));top:5px;bottom:5px}
+.gantt__flower{position:absolute;top:-1px;width:3px;bottom:-1px;background:#d9a5c9;border-radius:2px}
+.gantt__today{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--neg)}
+.gantt__axis{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:12px}
+.gantt__ticks{position:relative;height:16px;font:400 10px var(--meta);color:var(--ink-mute)}
+.gantt__ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:400 11px var(--meta);color:var(--ink-mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mix{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:500 11px var(--mono);text-align:center}
+.mix div{border-radius:6px;padding:4px 0}
+.pctbar{display:inline-block;width:64px;height:6px;border-radius:99px;background:rgba(10,10,10,.06);vertical-align:middle;margin-left:6px;overflow:hidden}
+.pctbar i{display:block;height:100%;background:var(--leaf-500)}
+.pctbar.over i{background:var(--warn)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="sidebar__logo" href="/app/coffee-production"><img src="/assets/upande_coffee_production/images/upande-coffee-production-logo.svg" alt=""><span>Field Production</span></a>
+  <nav class="sidebar__nav" id="nav">
+    <div class="sb-sec">Season</div>
+    <button class="snav on" data-view="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Overview</span></button>
+    <button class="snav" data-view="blocks"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Blocks</span></button>
+    <button class="snav" data-view="flowering"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 6 10 4 12 2c2 2 0 4 0 7.5zM14.5 12c3.5 0 5.5-2 7.5 0-2 2-4 0-7.5 0zM12 14.5c0 3.5 2 5.5 0 7.5-2-2 0-4 0-7.5zM9.5 12C6 12 4 14 2 12c2-2 4 0 7.5 0z"/></svg><span>Rain &amp; flowering</span></button>
+    <button class="snav" data-view="ripeness"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/><path d="M8 10c0-3 2-6 4-7 2 1 4 4 4 7"/></svg><span>Ripeness</span></button>
+    <button class="snav" data-view="picking"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>Picking rounds</span></button>
+    <button class="snav" data-view="forecast"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Forecast</span></button>
+    <button class="snav" data-view="losses"><svg viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Crop losses</span></button>
+    <button class="snav" data-view="setup"><svg viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z"/><path d="M12 14c0-4 3-7 9-7 0 4-3 7-9 7z"/></svg><span>Varieties &amp; setup</span></button>
+    <div class="sb-sec">Record</div>
+    <a class="snav" href="/app/coffee-ripeness-observation/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Ripeness walk</span></a>
+    <a class="snav" href="/app/coffee-picking-round/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Picking round</span></a>
+    <a class="snav" href="/app/coffee-rainfall-log/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Rainfall</span></a>
+    <a class="snav" href="/app/coffee-berry-sample/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Berry count</span></a>
+    <a class="snav" href="/app/coffee-crop-loss/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Crop loss</span></a>
+  </nav>
+  <div class="sidebar__foot">
+    <div class="avatar" id="sb-avatar">·</div>
+    <div class="sidebar__who"><div class="nm" id="sb-name"></div><div class="em" id="sb-user"></div></div>
+    <a class="deskbtn" href="/app/field-production" title="Back to the desk" aria-label="Back to the desk"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="toolbar">
+    <label class="tpill" title="Season"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><select class="tsel" id="f-season"></select></label>
+    <button class="iconbtn" id="btn-refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+  </div>
+  <div class="pagehead">
+    <div>
+      <div class="pagehead__eyebrow">Upande Coffee Production · Field <span id="season"></span></div>
+      <h1 class="pagehead__title" id="title">Field production</h1>
+      <p class="pagehead__sub" id="sub"></p>
+    </div>
+    <div class="pagehead__tools" id="tools"></div>
+  </div>
+  <div id="err"></div>
+
+  <section class="view on" id="v-overview"><div class="loading"><div class="spin"></div>Loading…</div></section>
+  <section class="view" id="v-blocks"></section>
+  <section class="view" id="v-flowering"></section>
+  <section class="view" id="v-ripeness"></section>
+  <section class="view" id="v-picking"></section>
+  <section class="view" id="v-forecast"></section>
+  <section class="view" id="v-losses"></section>
+  <section class="view" id="v-setup"></section>
+</div>
+
+<script>
+(function () {
+"use strict";
+var $ = function (id) { return document.getElementById(id); };
+var D = null;
+var VIEWS = ["overview", "blocks", "flowering", "ripeness", "picking", "forecast", "losses", "setup"];
+var VIEW_TITLES = {
+  overview: ["Field production", "One season end to end: what the blocks should give, what they are giving and what is still to come"],
+  blocks: ["Blocks", "Census, expected crop, budget, berry count, picked and still to come, block by block"],
+  flowering: ["Rain & flowering", "Rain wakes the trees; each flowering sets a ripening window about eight months on"],
+  ripeness: ["Ripeness", "Weekly walks through each block: how much is ripe, and where cherry is being lost"],
+  picking: ["Picking rounds", "Pickers go through each block on a fixed interval while the crop is ripe"],
+  forecast: ["Forecast", "Week-by-week plan of cherry and pickers, against what came in"],
+  losses: ["Crop losses", "Disease, pests, weather and theft: kilograms and money lost"],
+  setup: ["Varieties & setup", "The yield curve each block is scaled from, and the season settings"]
+};
+var NEW = {
+  overview: [["Ripeness walk", "/app/coffee-ripeness-observation/new"], ["Picking round", "/app/coffee-picking-round/new"]],
+  blocks: [["Block profile", "/app/coffee-block-profile/new"], ["Budget", "/app/coffee-budget"]],
+  flowering: [["Rainfall", "/app/coffee-rainfall-log/new"], ["Flowering", "/app/coffee-flowering-event/new"]],
+  ripeness: [["Ripeness walk", "/app/coffee-ripeness-observation/new"], ["All walks", "/app/coffee-ripeness-observation"]],
+  picking: [["Picking round", "/app/coffee-picking-round/new"], ["All rounds", "/app/coffee-picking-round"]],
+  forecast: [["Forecast week", "/app/coffee-production-forecast/new"], ["Override", "/app/coffee-forecast-override/new"]],
+  losses: [["Crop loss", "/app/coffee-crop-loss/new"], ["All losses", "/app/coffee-crop-loss"]],
+  setup: [["Variety", "/app/coffee-variety-protocol"], ["Settings", "/app/coffee-production-settings"]]
+};
+
+/* ── helpers ─────────────────────────────────────────────────────────────── */
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function n(v) { return Math.round(+v || 0).toLocaleString("en-KE"); }
+function kes(v) { return "KES " + n(v); }
+function pct(v) { return (Math.round((+v || 0) * 10) / 10).toLocaleString("en-KE") + "%"; }
+function short(v) { v = +v || 0; var a = Math.abs(v); if (a >= 1e6) return (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M"; if (a >= 1e3) return (v / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "k"; return String(Math.round(v)); }
+function d(v) { if (!v) return "—"; var p = String(v).slice(0, 10).split("-"); return p[2] + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + p[0].slice(2); }
+function dm(v) { var p = String(v).slice(0, 10).split("-"); return p[2] + "/" + p[1]; }
+function mon(v) { var p = String(v).slice(0, 7).split("-"); return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1] - 1] + " " + p[0].slice(2); }
+function link(dt, name, label) { return '<a href="/app/' + dt.toLowerCase().replace(/ /g, "-") + "/" + encodeURIComponent(name) + '">' + esc(label || name) + "</a>"; }
+function kpi(label, value, unit, cls, meter) {
+  return '<div class="kpi ' + (cls || "") + '"><div class="kpi__label">' + esc(label) + '</div><div class="kpi__value">' + value + '</div>' +
+    (unit ? '<div class="kpi__unit">' + unit + "</div>" : "") +
+    (meter != null ? '<div class="kpi__meter"><i style="width:' + Math.min(100, Math.max(0, meter)) + '%"></i></div>' : "") + "</div>";
+}
+function card(title, meta, body, extra) { return '<div class="card ' + (extra || "") + '"><div class="card__head"><h3>' + esc(title) + "</h3>" + (meta ? '<div class="meta">' + meta + "</div>" : "") + "</div>" + body + "</div>"; }
+function empty(msg) { return '<div class="emptybox">' + esc(msg) + "</div>"; }
+var CHART_N = 0;
+function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))); var m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+
+/* Thin vertical bar chart with labelled x and y axes. One series per chart, by design. */
+function bars(labels, values, opt) {
+  opt = opt || {};
+  if (!labels.length) return empty(opt.empty || "Nothing recorded in this period.");
+  var W = 640, H = opt.h || 220, L = 54, R = 10, T = 14, B = 46;
+  var cw = W - L - R, ch = H - T - B;
+  var max = niceMax(Math.max.apply(null, values.map(function (v) { return +v || 0; })));
+  var step = cw / labels.length, bw = Math.max(2, Math.min(opt.bw || 16, step * 0.6));
+  var uid = "c" + (++CHART_N) + "_";
+  var color = (opt.color || "url(#gAcc)").replace("#g", "#" + uid + "g");
+  var s = '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.title || "") + '">' +
+    '<defs><linearGradient id="' + uid + 'gAcc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6437"/><stop offset="1" stop-color="#c9a878"/></linearGradient>' +
+    '<linearGradient id="' + uid + 'gLeaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5229"/><stop offset="1" stop-color="#9cbf8f"/></linearGradient>' +
+    '<linearGradient id="' + uid + 'gWarn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4302b"/><stop offset="1" stop-color="#e9a39f"/></linearGradient>' +
+    '<linearGradient id="' + uid + 'gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d80"/><stop offset="1" stop-color="#9cc0db"/></linearGradient></defs>';
+  for (var g = 0; g <= 4; g++) {
+    var gy = T + ch - ch * g / 4, gv = max * g / 4;
+    s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '"/>' +
+      '<text x="' + (L - 6) + '" y="' + (gy + 3) + '" text-anchor="end">' + (opt.fmt ? opt.fmt(gv) : short(gv)) + "</text>";
+  }
+  s += '<line class="axis" x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (T + ch) + '"/><line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ch) + '" y2="' + (T + ch) + '"/>';
+  var every = Math.max(1, Math.ceil(labels.length / (opt.maxLabels || 12)));
+  labels.forEach(function (lb, i) {
+    var v = +values[i] || 0, h = ch * v / max, x = L + step * i + (step - bw) / 2, y = T + ch - h;
+    s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, h).toFixed(1) + '" rx="2" fill="' + color + '"><title>' + esc(lb) + ": " + (opt.fmt ? opt.fmt(v) : n(v)) + "</title></rect>";
+    if (opt.values && labels.length <= 14 && v) s += '<text class="val" x="' + (x + bw / 2) + '" y="' + (y - 4) + '" text-anchor="middle">' + (opt.fmt ? opt.fmt(v) : short(v)) + "</text>";
+    if (i % every === 0) s += '<text x="' + (L + step * i + step / 2) + '" y="' + (T + ch + 14) + '" text-anchor="middle">' + esc(lb) + "</text>";
+  });
+  s += '<text class="axis-title" x="' + (L + cw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(opt.x || "") + "</text>";
+  s += '<text class="axis-title" transform="translate(12 ' + (T + ch / 2) + ') rotate(-90)" text-anchor="middle">' + esc(opt.y || "") + "</text>";
+  return s + "</svg>";
+}
+function hbars(rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return empty(opt.empty || "Nothing recorded.");
+  var max = Math.max.apply(null, rows.map(function (r) { return +r[1] || 0; })) || 1;
+  return '<div class="hbars">' + rows.map(function (r) {
+    return '<div class="hbar"><div class="hbar__lbl" title="' + esc(r[0]) + '">' + esc(r[0]) + '</div><div class="hbar__track"><i style="width:' + (100 * (+r[1] || 0) / max) + '%' + (opt.color ? ";background:" + opt.color : "") + '"></i></div><div class="hbar__val">' + (opt.fmt ? opt.fmt(r[1]) : n(r[1])) + "</div></div>";
+  }).join("") + "</div>";
+}
+function table(head, rows, opt) {
+  opt = opt || {};
+  if (!rows.length) return empty(opt.empty || "Nothing to show.");
+  return '<div class="tblwrap"><table class="tbl' + (opt.nw ? " tbl--nw" : "") + '"><thead><tr>' + head.map(function (h) {
+    var num = h.charAt(0) === "#"; return "<th" + (num ? ' class="num"' : "") + ">" + esc(num ? h.slice(1) : h) + "</th>";
+  }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody>" + (opt.foot ? "<tfoot>" + opt.foot + "</tfoot>" : "") + "</table></div>";
+}
+function td(v, num) { return "<td" + (num ? ' class="num"' : "") + ">" + v + "</td>"; }
+function kg(v) { return n(v) + " kg"; }
+function t(v) { v = +v || 0; return v >= 10000 ? (v / 1000).toLocaleString("en-KE", { maximumFractionDigits: 1 }) + " t" : n(v) + " kg"; }
+function blk(b) { return String(b || "").replace(/ - [A-Z]+$/, ""); }
+var READY_PILL = { "Not Ready": "", "Approaching": "pill--acc", "Pick Now": "pill--leaf", "Overdue": "pill--neg" };
+function ready(s) { return s ? '<span class="pill ' + (READY_PILL[s] || "") + '">' + esc(s) + "</span>" : '<span class="pill">no walk</span>'; }
+var STATUS_PILL = { "Planned": "", "In Progress": "pill--acc", "Completed": "pill--leaf", "Skipped": "pill--neg" };
+function status(s) { return '<span class="pill ' + (STATUS_PILL[s] || "") + '">' + esc(s) + "</span>"; }
+function pctbar(v) { v = +v || 0; return '<span class="pctbar' + (v > 100 ? " over" : "") + '"><i style="width:' + Math.min(100, v) + '%"></i></span>'; }
+function days(a, b) { return Math.round((new Date(String(b).slice(0, 10)) - new Date(String(a).slice(0, 10))) / 864e5); }
+
+/* ── data ────────────────────────────────────────────────────────────────── */
+function load() {
+  $("err").innerHTML = "";
+  var qp = new URLSearchParams();
+  if ($("f-season").value) qp.set("season", $("f-season").value);
+  return fetch("/api/method/upande_coffee_production.coffee_field.field.dashboard?" + qp, {
+    credentials: "same-origin", headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }
+  }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(msg(j) || "HTTP " + r.status); return j.message; }); })
+    .then(function (data) {
+      D = data;
+      var sel = $("f-season");
+      if (!sel.options.length) {
+        (data.seasons.length ? data.seasons : [""]).forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s || "No season yet"; sel.appendChild(o); });
+      }
+      sel.value = data.season.name || "";
+      $("season").textContent = data.season.name ? "· " + d(data.season.start) + " – " + d(data.season.end) : "";
+      render();
+    })
+    .catch(function (e) { $("err").innerHTML = '<div class="err">Could not load field production: ' + esc(e.message) + "</div>"; });
+}
+function msg(j) { try { return JSON.parse(JSON.parse(j._server_messages)[0]).message; } catch (e) { return j.exception || ""; } }
+
+function render() {
+  VIEWS.forEach(function (v) {
+    try { $("v-" + v).innerHTML = RENDER[v](); }
+    catch (e) { $("v-" + v).innerHTML = '<div class="err">' + esc(e.message) + "</div>"; console.error(e); }
+  });
+}
+
+/* ── views ───────────────────────────────────────────────────────────────── */
+var RENDER = {};
+
+RENDER.overview = function () {
+  var T = D.totals, B = T.budget_kg || 0;
+  if (!T.blocks) return card("No blocks yet", "", empty("Start with a Coffee Variety Protocol and a Coffee Block Profile for each block. On a bench site, load the demo: upande_coffee_production.dev.production_demo.run"));
+  var h = '<div class="kpi-grid">' +
+    kpi("Budget", t(B), "season target cherry") +
+    kpi("Picked so far", t(T.picked_kg), (B ? pct(100 * T.picked_kg / B) + " of budget" : "") + " · weighbridge", "kpi--good", B ? 100 * T.picked_kg / B : null) +
+    kpi("Still to come", t(T.to_come_kg), "forecast, weeks ahead") +
+    kpi("Outlook", t(T.outlook_kg), B ? pct(100 * T.outlook_kg / B) + " of budget" : "", B && T.outlook_kg < B * 0.95 ? "kpi--alert" : "") +
+    kpi("Lost", t(T.lost_kg), kes(T.lost_value) + " at cherry price", T.lost_kg ? "kpi--alert" : "") +
+    kpi("Ready to pick", n(T.ready_blocks) + " / " + n(T.blocks), "blocks at Pick Now or Overdue") +
+    "</div>";
+  h += card("How a season runs", "each step is a record in Upande Coffee; click to open it", flow());
+  var wk = D.weeks.filter(function (w) { return w.past; });
+  h += '<div class="row-2-eq">' +
+    card("Cherry picked per week", "kg, from the weighbridge", bars(wk.map(function (w) { return dm(w.week); }), wk.map(function (w) { return w.actual; }), { x: "Week starting", y: "kg cherry", color: "url(#gAcc)" })) +
+    card("Outlook against budget", "picked + still to come, as % of each block's budget", hbars(D.blocks.filter(function (b) { return b.budget_kg; }).map(function (b) {
+      return [blk(b.block), 100 * (b.picked_kg + b.to_come_kg) / b.budget_kg];
+    }), { fmt: function (v) { return Math.round(v) + "%"; }, color: "linear-gradient(90deg,#9cbf8f,#2f5229)" })) + "</div>";
+  h += card("The crop, four ways", "the same season counted from the setup, the budget, the field and the weighbridge", hbars([
+    ["Expected (curve)", T.expected_kg], ["Budget", B], ["Berry count", T.berry_kg], ["Outlook", T.outlook_kg], ["Picked", T.picked_kg]
+  ], { fmt: t }) + '<div class="note">Expected comes from each block\'s variety curve and census; the berry count replaces it once the block has been counted; the outlook is what has been weighed plus the forecast for the weeks ahead.</div>');
+  return h;
+};
+function flow() {
+  var c = D.counts || {}, T = D.totals;
+  var steps = [
+    ["Varieties", "Yield curve per variety: plateau kg/tree and the pruning cycle", D.varieties.length + " varieties", "/app/coffee-variety-protocol"],
+    ["Blocks", "Census: area, trees, gaps, age, cycle year → expected kg", T.blocks + " blocks · " + n(T.area_ha) + " ha", "/app/coffee-block-profile"],
+    ["Budget", "The season's target, per block", t(T.budget_kg), "/app/coffee-budget"],
+    ["Rain", "≥ 20 mm wakes the trees: flowering about 8 days later", D.rain.length + " rain days", "/app/coffee-rainfall-log"],
+    ["Flowering", "Each flush sets a ripening window ~32 weeks on", D.flowering.length + " events", "/app/coffee-flowering-event"],
+    ["Berry count", "Count nodes and berries; the block's own kg/tree", D.samples.length + " counts", "/app/coffee-berry-sample"],
+    ["Ripeness", "Weekly walk: Not Ready → Approaching → Pick Now → Overdue", D.ripeness.length + " walks", "/app/coffee-ripeness-observation"],
+    ["Forecast", "Kg and pickers needed, week by week", D.weeks.length + " weeks", "/app/coffee-production-forecast"],
+    ["Picking", "Rounds every " + D.settings.round_interval_days + " days; kg from the weighbridge", D.rounds.length + " rounds", "/app/coffee-picking-round"],
+    ["Losses", "Disease, pests, weather, theft", t(T.lost_kg), "/app/coffee-crop-loss"]
+  ];
+  return '<div class="flow">' + steps.map(function (s) {
+    return '<a href="' + s[3] + '"><b>' + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span><em>" + esc(s[2]) + "</em></a>";
+  }).join("") + "</div>";
+}
+
+RENDER.blocks = function () {
+  var T = D.totals;
+  var h = '<div class="kpi-grid">' + kpi("Blocks", n(T.blocks), n(T.area_ha) + " ha") + kpi("Bearing trees", n(T.trees), n(T.gaps) + " gaps to infill") +
+    kpi("Expected", t(T.expected_kg), "from curve or berry count") + kpi("Budget", t(T.budget_kg), "season target") + "</div>";
+  var rows = D.blocks.map(function (b) {
+    var out = b.picked_kg + b.to_come_kg, vs = b.budget_kg ? 100 * out / b.budget_kg : 0;
+    return "<tr>" + td(link("Coffee Block Profile", b.name, blk(b.block))) + td(esc(b.variety || "")) + td(esc(b.cycle_year || "")) +
+      td(n(b.area_ha), 1) + td(n(b.effective_trees), 1) + td(pct(b.gap_pct), 1) +
+      td(n(b.expected_kg_cherry) + '<div class="note" style="margin:0">' + esc(b.yield_basis || "") + "</div>", 1) +
+      td(n(b.budget_kg), 1) + td(b.berry_kg ? n(b.berry_kg) : "—", 1) + td(n(b.picked_kg), 1) + td(n(b.to_come_kg), 1) +
+      td(b.budget_kg ? Math.round(vs) + "%" + pctbar(vs) : "—", 1) + td(ready(b.readiness)) + "</tr>";
+  });
+  h += card("Blocks this season", "kg cherry · outlook = picked + still to come", table(["Block", "Variety", "Cycle yr", "#ha", "#Trees", "#Gaps", "#Expected", "#Budget", "#Berry count", "#Picked", "#To come", "#Outlook vs budget", "Ripeness"], rows, { nw: true }));
+  return h;
+};
+
+RENDER.flowering = function () {
+  var wk = {};
+  D.rain.forEach(function (r) { var dt = new Date(String(r.d).slice(0, 10)); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); var k = dt.toISOString().slice(0, 10); wk[k] = (wk[k] || 0) + (+r.mm || 0); });
+  var ks = Object.keys(wk).sort();
+  var trig = D.rain.filter(function (r) { return +r.trig; });
+  var h = '<div class="kpi-grid">' + kpi("Rain days", n(D.rain.length), n(D.rain.reduce(function (a, r) { return a + (+r.mm || 0); }, 0)) + " mm in all") +
+    kpi("Flowering rains", n(trig.length), "days of 20 mm or more") + kpi("Flowerings", n(D.flowering.length), "recorded in the blocks") +
+    kpi("Ripening", D.settings.ripening_weeks + " wk", "flowering to peak · window " + D.settings.ripening_spread_weeks + " wk") + "</div>";
+  h += card("Rain per week", "mm, from the gauge", bars(ks.map(dm), ks.map(function (k) { return Math.round(wk[k]); }), { x: "Week starting", y: "mm", color: "url(#gWater)", maxLabels: 14 }));
+  h += card("Ripening windows", "each flowering, placed where its crop will ripen · red line is today", gantt());
+  h += card("Flowerings", "", table(["Block", "Flowered", "Intensity", "#% of block", "Peak", "Window"], D.flowering.map(function (f) {
+    return "<tr>" + td(link("Coffee Flowering Event", f.name, blk(f.block))) + td(d(f.flowering_date)) + td(esc(f.intensity || "")) + td(pct(f.pct_of_block), 1) + td(d(f.expected_peak_date)) + td(d(f.expected_from_date) + " – " + d(f.expected_to_date)) + "</tr>";
+  }), { nw: true }));
+  return h;
+};
+function gantt() {
+  if (!D.flowering.length) return empty("No flowering recorded.");
+  var lo = D.flowering.reduce(function (a, f) { return String(f.flowering_date) < a ? String(f.flowering_date) : a; }, "9999");
+  var hi = D.flowering.reduce(function (a, f) { return String(f.expected_to_date) > a ? String(f.expected_to_date) : a; }, String(D.today));
+  var span = Math.max(1, days(lo, hi));
+  function x(v) { return (100 * days(lo, v) / span).toFixed(2) + "%"; }
+  var byB = {}; D.flowering.forEach(function (f) { (byB[f.block] = byB[f.block] || []).push(f); });
+  var ticks = "", m = new Date(lo.slice(0, 7) + "-01");
+  while (m.toISOString().slice(0, 10) <= hi) { var iso = m.toISOString().slice(0, 10); if (iso >= lo) ticks += '<span style="left:' + x(iso) + '">' + mon(iso) + "</span>"; m.setMonth(m.getMonth() + 1); }
+  return '<div class="gantt">' + Object.keys(byB).sort().map(function (b) {
+    return '<div class="gantt__row"><div class="gantt__lbl">' + esc(blk(b)) + '</div><div class="gantt__track">' + byB[b].map(function (f, i) {
+      return '<i class="gantt__flower" style="left:' + x(f.flowering_date) + '" title="Flowered ' + d(f.flowering_date) + '"></i>' +
+        '<i class="gantt__bar' + (i ? " gantt__bar--2" : "") + '" style="left:' + x(f.expected_from_date) + ";width:calc(" + x(f.expected_to_date) + " - " + x(f.expected_from_date) + ')" title="' + esc(f.intensity) + ": ripe " + d(f.expected_from_date) + " – " + d(f.expected_to_date) + '"></i>';
+    }).join("") + '<i class="gantt__today" style="left:' + x(D.today) + '"></i></div></div>';
+  }).join("") + '<div class="gantt__axis"><div></div><div class="gantt__ticks">' + ticks + "</div></div></div>" +
+  '<div class="legend"><span><i style="background:#d9a5c9"></i>flowering</span><span><i style="background:#a8824d"></i>main crop ripe</span><span><i style="background:#4f7f45"></i>second flush ripe</span><span><i style="background:#c4302b"></i>today</span></div>';
+}
+
+RENDER.ripeness = function () {
+  var latest = D.blocks.filter(function (b) { return b.readiness; });
+  var cnt = function (s) { return latest.filter(function (b) { return b.readiness === s; }).length; };
+  var h = '<div class="kpi-grid">' + kpi("Pick now", n(cnt("Pick Now")), "blocks", "kpi--good") + kpi("Overdue", n(cnt("Overdue")), "cherry going over or dropping", cnt("Overdue") ? "kpi--alert" : "") +
+    kpi("Approaching", n(cnt("Approaching")), "blocks") + kpi("Not ready", n(cnt("Not Ready")), "blocks") + "</div>";
+  h += card("Latest walk per block", "share of cherry on the tree · readiness and risk are worked out from the mix", table(["Block", "Walked", "#Unripe", "#Ripe", "#Overripe", "#Dropped", "Readiness", "Risk"], latest.map(function (b) {
+    var r = D.ripeness.filter(function (x) { return x.block === b.block; }).slice(-1)[0];
+    return "<tr>" + td(link("Coffee Ripeness Observation", r.name, blk(b.block))) + td(d(r.obs_date)) + td(pct(r.pct_unripe), 1) + td(pct(r.pct_ripe), 1) + td(pct(r.pct_overripe), 1) + td(pct(r.pct_dropped), 1) + td(ready(r.readiness)) + td('<span class="pill ' + (r.quality_risk === "High" ? "pill--neg" : r.quality_risk === "Medium" ? "pill--warn" : "") + '">' + esc(r.quality_risk || "") + "</span>") + "</tr>";
+  }), { nw: true }));
+  h += card("Ripe cherry today", "% ripe at the last walk", hbars(latest.map(function (b) { return [blk(b.block), b.ripe_pct]; }), { fmt: function (v) { return Math.round(v) + "%"; }, color: "linear-gradient(90deg,#e9a39f,#b3261e)" }));
+  var first = D.blocks[0];
+  if (first) {
+    var ser = D.ripeness.filter(function (x) { return x.block === first.block; });
+    h += card("Ripe share through the season · " + blk(first.block), "% ripe at each walk", bars(ser.map(function (x) { return dm(x.obs_date); }), ser.map(function (x) { return x.pct_ripe; }), { x: "Walk", y: "% ripe", color: "url(#gWarn)", fmt: function (v) { return Math.round(v) + "%"; } }));
+  }
+  return h;
+};
+
+RENDER.picking = function () {
+  var R = D.rounds;
+  var by = function (s) { return R.filter(function (r) { return r.status === s; }); };
+  var soon = by("Planned").filter(function (r) { return days(D.today, r.start_date) <= 14; });
+  var done = by("Completed");
+  var kgDone = done.reduce(function (a, r) { return a + (+r.cherry_kg || 0); }, 0);
+  var h = '<div class="kpi-grid">' + kpi("Completed", n(done.length), kg(kgDone)) + kpi("In progress", n(by("In Progress").length), "rounds open now") +
+    kpi("Next 14 days", n(soon.length), "rounds planned") + kpi("Per picker-day", n(done.reduce(function (a, r) { return a + (+r.kg_per_picker_day || 0); }, 0) / Math.max(1, done.length)) + " kg", "average, completed rounds") + "</div>";
+  var perBlock = {}; R.forEach(function (r) { perBlock[r.block] = (perBlock[r.block] || 0) + (+r.cherry_kg || 0); });
+  h += '<div class="row-2-eq">' + card("Picked per block", "kg cherry this season", hbars(Object.keys(perBlock).sort().map(function (b) { return [blk(b), perBlock[b]]; }))) +
+    card("Kg per picker-day", "completed rounds, average per block", hbars(Object.keys(perBlock).sort().map(function (b) {
+      var rs = done.filter(function (r) { return r.block === b; }); return [blk(b), rs.reduce(function (a, r) { return a + (+r.kg_per_picker_day || 0); }, 0) / Math.max(1, rs.length)];
+    }), { fmt: function (v) { return Math.round(v) + " kg"; }, color: "linear-gradient(90deg,#9cbf8f,#2f5229)" })) + "</div>";
+  var order = { "In Progress": 0, "Planned": 1, "Completed": 2, "Skipped": 3 };
+  h += card("Rounds", "every " + D.settings.round_interval_days + " days per block while the crop is ripe", table(["Block", "Round", "Status", "Start", "End", "#Cherry kg", "#Buckets", "#Pickers", "#Kg/picker-day"], R.slice().sort(function (a, b) {
+    return (order[a.status] - order[b.status]) || String(a.start_date).localeCompare(String(b.start_date));
+  }).map(function (r) {
+    return "<tr>" + td(link("Coffee Picking Round", r.name, blk(r.block))) + td("#" + r.round_number) + td(status(r.status)) + td(d(r.start_date)) + td(d(r.end_date)) + td(r.cherry_kg ? n(r.cherry_kg) : "—", 1) + td(r.buckets ? n(r.buckets) : "—", 1) + td(r.pickers ? n(r.pickers) : "—", 1) + td(r.kg_per_picker_day ? n(r.kg_per_picker_day) : "—", 1) + "</tr>";
+  }), { nw: true }));
+  return h;
+};
+
+RENDER.forecast = function () {
+  var W = D.weeks, past = W.filter(function (w) { return w.past; }), ahead = W.filter(function (w) { return !w.past; });
+  var f = past.reduce(function (a, w) { return a + w.forecast; }, 0), a = past.reduce(function (s, w) { return s + w.actual; }, 0);
+  var h = '<div class="kpi-grid">' + kpi("Forecast to date", t(f), "weeks already picked") + kpi("Actual to date", t(a), f ? pct(100 * a / f) + " of forecast" : "", a < f * 0.9 ? "kpi--alert" : "kpi--good") +
+    kpi("Still to come", t(ahead.reduce(function (s, w) { return s + w.forecast; }, 0)), ahead.length + " weeks ahead") +
+    kpi("Pickers next week", n(ahead.length ? ahead[0].workers : 0), "at " + n(D.settings.default_kg_per_worker) + " kg a day") + "</div>";
+  var lb = W.map(function (w) { return dm(w.week); });
+  h += '<div class="row-2-eq">' + card("Forecast per week", "kg cherry", bars(lb, W.map(function (w) { return w.forecast; }), { x: "Week starting", y: "kg forecast", color: "url(#gAcc)" })) +
+    card("Actual per week", "kg cherry, weighbridge", bars(lb, W.map(function (w) { return w.actual; }), { x: "Week starting", y: "kg picked", color: "url(#gLeaf)" })) + "</div>";
+  h += card("Pickers needed per week", "forecast kg ÷ kg a picker brings in a day", bars(lb, W.map(function (w) { return w.workers; }), { x: "Week starting", y: "pickers", color: "url(#gWater)" }));
+  h += card("Weeks", "", table(["Week", "#Forecast kg", "#Actual kg", "#Actual vs forecast", "#Pickers"], W.map(function (w) {
+    return "<tr>" + td(d(w.week)) + td(n(w.forecast), 1) + td(w.past ? n(w.actual) : "—", 1) + td(w.past && w.forecast ? Math.round(100 * w.actual / w.forecast) + "%" : "—", 1) + td(n(w.workers), 1) + "</tr>";
+  }), { nw: true }));
+  return h;
+};
+
+RENDER.losses = function () {
+  var L = D.losses, by = {};
+  L.forEach(function (x) { by[x.cause] = (by[x.cause] || 0) + (+x.est_kg_lost || 0); });
+  var h = '<div class="kpi-grid">' + kpi("Lost", t(D.totals.lost_kg), "estimated, cherry", D.totals.lost_kg ? "kpi--alert" : "") + kpi("Value", kes(D.totals.lost_value), "at " + kes(D.settings.cherry_price_per_kg) + "/kg") +
+    kpi("Events", n(L.length), "recorded") + "</div>";
+  h += card("Lost by cause", "kg cherry", hbars(Object.keys(by).map(function (k) { return [k, by[k]]; }).sort(function (a, b) { return b[1] - a[1]; }), { color: "linear-gradient(90deg,#e9a39f,#c4302b)" }));
+  h += card("Events", "kg = % of the block's expected crop", table(["Date", "Block", "Cause", "Severity", "#% of crop", "#Kg", "#KES", "Notes"], L.map(function (x) {
+    return "<tr>" + td(d(x.loss_date)) + td(link("Coffee Crop Loss", x.name, blk(x.block))) + td(esc(x.cause)) + td(esc(x.severity || "")) + td(pct(x.pct_of_crop), 1) + td(n(x.est_kg_lost), 1) + td(n(x.est_value_lost), 1) + td(esc(String(x.notes || "").replace("[demo]", "").trim())) + "</tr>";
+  }), { empty: "No losses recorded." }));
+  return h;
+};
+
+RENDER.setup = function () {
+  var S = D.settings;
+  var h = card("Varieties", "the yield curve every block is scaled from", table(["Variety", "#Trees/ha", "#Plateau kg/tree", "#Measured", "#Counts", "Basis", "Cup"], D.varieties.map(function (v) {
+    return "<tr>" + td(link("Coffee Variety Protocol", v.name)) + td(n(v.trees_per_ha), 1) + td((+v.plateau_kg_cherry_per_tree || 0).toFixed(1), 1) + td(v.measured_plateau_kg ? (+v.measured_plateau_kg).toFixed(2) : "—", 1) + td(n(v.plateau_sample_count), 1) + td(esc(v.plateau_basis || "")) + td(esc(v.cup_potential || "")) + "</tr>";
+  })));
+  var cv = Object.keys(D.curves).filter(function (k) { return D.curves[k].length; })[0];
+  var curve = cv ? D.curves[cv] : [["YOUNG", 0], ["0-1", 10], ["1-2", 45], ["2-3", 85], ["3-4", 100], ["4-5", 90], ["5-6", 70]].map(function (r) { return { cycle_year: r[0], pct_of_plateau: r[1] }; });
+  h += '<div class="row-2-eq">' + card("Pruning-cycle curve" + (cv ? " · " + cv : " · default"), "% of the plateau yield in each year after stumping", bars(curve.map(function (r) { return r.cycle_year; }), curve.map(function (r) { return r.pct_of_plateau; }), { x: "Cycle year", y: "% of plateau", color: "url(#gLeaf)", values: true, fmt: function (v) { return Math.round(v) + "%"; } })) +
+    card("Season settings", '<a href="/app/coffee-production-settings">edit</a>', table(["Setting", "#Value"], [
+      ["Flowering to peak ripeness", S.ripening_weeks + " weeks"], ["Ripening window", S.ripening_spread_weeks + " weeks"], ["Days between picking rounds", S.round_interval_days],
+      ["Average cherry weight", S.avg_cherry_weight_g + " g"], ["Expected berry drop", pct(S.expected_drop_pct)], ["Cherry to parchment", S.cherry_to_parchment],
+      ["Cherry price", kes(S.cherry_price_per_kg) + "/kg"], ["Kg a picker brings in a day", S.default_kg_per_worker]
+    ].map(function (r) { return "<tr>" + td(esc(r[0])) + td(esc(r[1]), 1) + "</tr>"; }))) + "</div>";
+  return h;
+};
+
+/* ── navigation ──────────────────────────────────────────────────────────── */
+function show(view) {
+  if (!VIEW_TITLES[view]) view = "overview";
+  Array.prototype.forEach.call(document.querySelectorAll(".view"), function (el) { el.classList.toggle("on", el.id === "v-" + view); });
+  Array.prototype.forEach.call(document.querySelectorAll(".snav[data-view]"), function (el) { el.classList.toggle("on", el.getAttribute("data-view") === view); });
+  $("title").textContent = VIEW_TITLES[view][0];
+  $("sub").textContent = VIEW_TITLES[view][1];
+  $("tools").innerHTML = NEW[view].map(function (b, i) { return '<a class="btn' + (i ? " btn--ghost" : "") + '" href="' + b[1] + '">' + (i ? "" : "+ ") + esc(b[0]) + "</a>"; }).join("");
+  var u = new URL(location.href); u.searchParams.set("tab", view); history.replaceState(null, "", u);
+}
+Array.prototype.forEach.call(document.querySelectorAll(".snav[data-view]"), function (el) {
+  el.addEventListener("click", function () { show(el.getAttribute("data-view")); });
+});
+$("btn-refresh").addEventListener("click", load);
+["f-season"].forEach(function (id) { $(id).addEventListener("change", load); });
+show(new URLSearchParams(location.search).get("tab") || "overview");
+load();
+
+fetch("/api/method/frappe.auth.get_logged_user", { credentials: "same-origin", headers: { Accept: "application/json" } })
+  .then(function (r) { return r.json(); })
+  .then(function (j) {
+    var u = j.message || "";
+    $("sb-user").textContent = u; $("sb-name").textContent = u; $("sb-avatar").textContent = (u[0] || "·").toUpperCase();
+    return fetch("/api/method/frappe.client.get_value?doctype=User&fieldname=full_name&filters=" + encodeURIComponent(JSON.stringify({ name: u })), { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (k) { var full = (k.message && k.message.full_name) || u; $("sb-name").textContent = full; $("sb-avatar").textContent = (full[0] || "·").toUpperCase(); });
+  }).catch(function () {});
+})();
+</script>
+</body></html>
+
