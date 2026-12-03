@@ -47,6 +47,11 @@ def ensure_desktop_icon():
 			_add_to_saved_layouts(icon)
 		except Exception:
 			frappe.log_error(title=f"Coffee: could not set up the {label} desk tile")
+	# Frappe caches each user's desk tiles, and saving a non-standard tile only
+	# clears its owner's cache: everyone else would not see the tile until the
+	# site cache was cleared. Clear them all.
+	frappe.cache.delete_key("desktop_icons")
+	frappe.cache.delete_key("bootinfo")
 
 
 def _hide_sub_areas():
