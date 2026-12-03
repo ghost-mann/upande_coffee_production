@@ -29,7 +29,7 @@ Rain (≥ 20 mm) ─▶ Flowering ─▶ Ripening window (≈ 32 weeks)
 | Desk tile **Coffee Production** | Opens the Coffee Production page. The **Production** card shows picked, still to come and blocks ready to pick, and links to the area |
 | Workspace **Field Production** (`/app/field-production`) | Live strip (picked against budget, still to come, ready to pick, rounds in progress), alert pills (ripeness walk overdue, blocks overdue, season), and tiles grouped as *Every week*, *Dashboards*, *Season estimate*, *Blocks & budget* and *Setup* |
 | Dashboard `/coffee-field` | Eight tabs, described in section 4 |
-| Upande Coffee planner `/coffee-production` | The existing Upande Coffee forecast grid. The workspace links to it under *Production planner* |
+| Production planner `/coffee-production` | The Upande Coffee forecast grid. This app serves its own copy of the page (`www/coffee-production.html`), which replaces upande_coffee's. Its data still comes from upande_coffee's `productiongrid` API. The workspace links to it under *Production planner* |
 
 The records all belong to **upande_coffee**; this app adds no doctypes for production. It only reads them (`coffee_field/field.py`) and lays them out in the order a season runs. Anything typed into these records shows up in the Upande Coffee planner too, and the other way round.
 
