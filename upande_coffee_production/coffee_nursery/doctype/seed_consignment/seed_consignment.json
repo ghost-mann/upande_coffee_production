@@ -8,6 +8,9 @@
   "variety",
   "supplier",
   "status",
+  "sb_varieties",
+  "varieties",
+  "sb_totals",
   "cb_1",
   "qty_kg",
   "seeds_per_kg",
@@ -39,7 +42,8 @@
    "in_standard_filter": 1,
    "label": "Variety",
    "options": "Coffee Variety Protocol",
-   "reqd": 1
+   "reqd": 0,
+   "description": "Set automatically when the consignment holds one variety"
   },
   {
    "description": "e.g. Coffee Research Institute",
@@ -64,7 +68,8 @@
   {
    "fieldname": "qty_kg",
    "fieldtype": "Float",
-   "label": "Seed (kg)"
+   "label": "Seed (kg)",
+   "description": "Totals of the variety table when it has rows"
   },
   {
    "default": "3500",
@@ -129,7 +134,8 @@
   {
    "fieldname": "cost",
    "fieldtype": "Currency",
-   "label": "Cost"
+   "label": "Cost",
+   "description": "Totals of the variety table when it has rows"
   },
   {
    "fieldname": "cb_3",
@@ -170,11 +176,27 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "sb_varieties",
+   "fieldtype": "Section Break",
+   "label": "Varieties ordered"
+  },
+  {
+   "fieldname": "varieties",
+   "fieldtype": "Table",
+   "label": "Varieties",
+   "options": "Seed Consignment Item"
+  },
+  {
+   "fieldname": "sb_totals",
+   "fieldtype": "Section Break",
+   "label": ""
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-02 20:00:00.000000",
+ "modified": "2026-12-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Nursery",
  "name": "Seed Consignment",

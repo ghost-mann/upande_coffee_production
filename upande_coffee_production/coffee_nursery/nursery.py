@@ -208,7 +208,20 @@ def refresh_lot(name):
 
 
 def compute_consignment(doc):
-	doc.est_seeds = cint(flt(doc.qty_kg) * cint(doc.seeds_per_kg))
+	rows = doc.get("varieties") or []
+	if rows:
+		# the variety lines are the order: kg x cost per kg per variety, totals on the consignment
+		for r in rows:
+			r.amount = flt(flt(r.kg_ordered) * flt(r.cost_per_kg), 2)
+			r.est_seeds = cint(flt(r.kg_ordered) * cint(r.seeds_per_kg))
+		doc.qty_kg = flt(sum(flt(r.kg_ordered) for r in rows), 3)
+		doc.cost = flt(sum(flt(r.amount) for r in rows), 2)
+		doc.est_seeds = sum(cint(r.est_seeds) for r in rows)
+		kinds = {r.variety for r in rows if r.variety}
+		doc.variety = kinds.pop() if len(kinds) == 1 else None
+		doc.seeds_per_kg = cint(doc.est_seeds / doc.qty_kg) if doc.qty_kg else 0
+	else:
+		doc.est_seeds = cint(flt(doc.qty_kg) * cint(doc.seeds_per_kg))
 	if doc.arrival_date and doc.status == "Ordered":
 		doc.status = "Arrived"
 	if doc.expected_arrival:
