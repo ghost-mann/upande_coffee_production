@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "lot",
+  "lot_bed",
   "variety",
   "bed",
   "available",
@@ -23,16 +24,15 @@
   },
   {
    "columns": 2,
-   "fetch_from": "lot.variety",
    "fieldname": "variety",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Variety",
-   "read_only": 1
+   "read_only": 0,
+   "description": "For a lot with several varieties, which one to send"
   },
   {
    "columns": 2,
-   "fetch_from": "lot.bed",
    "fieldname": "bed",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -54,12 +54,20 @@
    "in_list_view": 1,
    "label": "Qty",
    "reqd": 1
+  },
+  {
+   "fieldname": "lot_bed",
+   "fieldtype": "Data",
+   "label": "Bed / variety",
+   "columns": 2,
+   "description": "Lot bed row; empty = the row that matches the variety and has the plants",
+   "hidden": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-02 20:00:00.000000",
+ "modified": "2026-12-04 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Nursery",
  "name": "Seedling Dispatch Item",

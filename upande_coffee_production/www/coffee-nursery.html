@@ -128,7 +128,7 @@ a{color:inherit}
 .bed--Potting-Bed{border-top-color:var(--leaf-300)}
 .bed--Hardening{border-top-color:var(--leaf-700)}
 .bed--Sick-Bed{border-top-color:var(--warn)}
-.bed--Quarantine{border-top-color:var(--neg)}
+.bed--Sick-Bed-Quarantine{border-top-color:var(--neg)}
 .bed__head{display:flex;justify-content:space-between;align-items:baseline}
 .bed__code{font:600 15px var(--sans);color:var(--ink)}
 .bed__type{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:1px;color:var(--ink-mute)}
@@ -253,7 +253,7 @@ var $ = function (id) { return document.getElementById(id); };
 var D = null;
 var VIEW_TITLES = {
   overview: ["Nursery", "Seed to seedling: what is in the nursery, how it is doing and where it is going"],
-  beds: ["Beds", "What stands on each bed today — seed beds, potting, hardening, sick bed and quarantine"],
+  beds: ["Beds", "What stands on each bed today — seed beds, potting, hardening, sick bed / quarantine"],
   lots: ["Lots & timeline", "Every bed × variety lot with its step plan, delays, success and failure"],
   daily: ["Daily checks", "Pests & diseases, water and weeds from the daily bed checks"],
   monthly: ["Monthly review", "Labour, fertiliser and stage of development, month by month"],
@@ -378,12 +378,12 @@ function render() {
 var RENDER = {};
 
 RENDER.overview = function () {
-  var k = D.kpis, alertN = k.sick + k.quarantine;
+  var k = D.kpis, alertN = k.sick;
   var h = '<div class="kpi-grid">' +
     kpi("In the nursery", n(k.alive), "of " + n(k.capacity) + " capacity · " + pct(k.utilisation), "kpi--good", k.utilisation) +
     kpi("Healthy", n(k.healthy), k.open_lots + " open lots") +
     kpi("Ready & hardening", n(k.ready), "can go out soon") +
-    kpi("Sick bed / quarantine", n(k.sick) + " / " + n(k.quarantine), alertN ? pct(alertN * 100 / Math.max(1, k.alive)) + " of plants" : "none", alertN ? "kpi--alert" : "") +
+    kpi("Sick bed / quarantine", n(k.sick), alertN ? pct(alertN * 100 / Math.max(1, k.alive)) + " of plants" : "none", alertN ? "kpi--alert" : "") +
     kpi("Success rate", pct(k.success), "alive + dispatched / seeds bedded", "kpi--good") +
     kpi("Failure rate", pct(k.failure), "not germinated, culled or lost", k.failure > 30 ? "kpi--alert" : "") +
     kpi("Dispatched", n(k.dispatched), "all time") +
@@ -440,19 +440,19 @@ RENDER.beds = function () {
   var alertPct = D.alert_pct || 5;
   var tot = D.beds.reduce(function (a, b) { return a + (b.plants || 0); }, 0);
   var h = '<div class="kpi-grid">' + kpi("Beds", D.beds.length, D.beds.filter(function (b) { return b.lots.length; }).length + " in use") +
-    kpi("Plants on beds", n(tot), "") + kpi("Sick bed", n(D.kpis.sick), "") + kpi("Quarantine", n(D.kpis.quarantine), "") + "</div>";
+    kpi("Plants on beds", n(tot), "") + kpi("Sick bed / quarantine", n(D.kpis.sick), "") + "</div>";
   h += '<div class="sections">' + order.map(function (s) {
     return '<div class="section"><h4>' + esc(s) + '</h4><div class="bedgrid">' + groups[s].map(function (b) {
       var occ = b.occupancy == null ? null : b.occupancy;
       var lots = b.lots.map(function (l) {
-        var bad = l.healthy && (l.sick + l.quarantine) * 100 / (l.healthy + l.sick + l.quarantine) >= alertPct;
-        return '<div class="lotline"><span>' + link("Nursery Lot", l.name, l.variety) + " " + stagePill(l.stage) + "</span><span>" + n(l.healthy) + (bad ? ' <span class="pill pill--warn">sick ' + n(l.sick + l.quarantine) + "</span>" : "") + "</span></div>";
+        var bad = l.healthy && l.sick * 100 / (l.healthy + l.sick) >= alertPct;
+        return '<div class="lotline"><span>' + link("Nursery Lot", l.name, l.variety) + " " + stagePill(l.stage) + "</span><span>" + n(l.healthy) + (bad ? ' <span class="pill pill--warn">sick ' + n(l.sick) + "</span>" : "") + "</span></div>";
       }).join("");
-      return '<div class="bed bed--' + esc(b.bed_type.replace(/ /g, "-")) + (b.plants ? "" : " bed--empty") + '">' +
+      return '<div class="bed bed--' + esc(b.bed_type.replace(/[ \/]+/g, "-")) + (b.plants ? "" : " bed--empty") + '">' +
         '<div class="bed__head"><span class="bed__code">' + link("Nursery Bed", b.name) + '</span><span class="bed__type">' + esc(b.bed_type) + "</span></div>" +
         '<div class="bed__count">' + n(b.plants) + (b.capacity ? " <small>of " + n(b.capacity) + " · " + pct(occ) + "</small>" : "") + "</div>" +
         (b.capacity ? '<div class="bed__meter"><i style="width:' + Math.min(100, occ || 0) + "%;" + ((occ || 0) > 100 ? "background:var(--neg)" : "") + '"></i></div>' : "") +
-        '<div class="bed__lots">' + (lots || '<span style="color:var(--ink-mute)">' + (b.bed_type === "Sick Bed" || b.bed_type === "Quarantine" ? "plants from all lots" : "empty") + "</span>") + "</div></div>";
+        '<div class="bed__lots">' + (lots || '<span style="color:var(--ink-mute)">' + (b.bed_type === "Sick Bed / Quarantine" ? "plants from all lots" : "empty") + "</span>") + "</div></div>";
     }).join("") + "</div></div>";
   }).join("") + "</div>";
   return h;
@@ -462,7 +462,7 @@ RENDER.lots = function () {
   var lots = D.lots.slice().reverse();
   var rows = lots.map(function (l, i) {
     return '<tr class="clickable" data-lot="' + i + '">' + td(link("Nursery Lot", l.name)) + td(esc(l.variety)) + td(esc(l.bed) + (l.where && l.where !== l.bed ? " → " + esc(l.where) : "")) + td(stagePill(l.closed ? "Closed" : l.stage)) +
-      td(d(l.bedding_date)) + td(n(l.seeds_sown), 1) + td(l.germination_rate ? pct(l.germination_rate) : "—", 1) + td(n(l.healthy), 1) + td(n(l.in_sick_bed) + " / " + n(l.in_quarantine), 1) + td(n(l.losses), 1) + td(n(l.dispatched), 1) +
+      td(d(l.bedding_date)) + td(n(l.seeds_sown), 1) + td(l.germination_rate ? pct(l.germination_rate) : "—", 1) + td(n(l.healthy), 1) + td(n(l.in_sick_quarantine), 1) + td(n(l.losses), 1) + td(n(l.dispatched), 1) +
       td(pct(l.success_rate), 1) + td(pct(l.failure_rate), 1) + td(l.closed ? "" : late(l.days_behind)) + td(esc(l.next_step || "")) + "</tr>" +
       '<tr class="detail" id="lot-d-' + i + '" style="display:none"><td colspan="15">' + timeline(l) + "</td></tr>";
   });
@@ -509,7 +509,7 @@ RENDER.daily = function () {
   var dl = D.daily;
   var req = dl.reduce(function (s, r) { return s + (+r.water_required || 0); }, 0), app = dl.reduce(function (s, r) { return s + (+r.water_applied || 0); }, 0);
   var pdDays = dl.filter(function (r) { return r.pd > 0; }).length, losses = dl.reduce(function (s, r) { return s + (+r.losses || 0); }, 0);
-  var moved = dl.reduce(function (s, r) { return s + (+r.to_sick || 0) + (+r.to_quarantine || 0); }, 0);
+  var moved = dl.reduce(function (s, r) { return s + (+r.to_sick || 0); }, 0);
   var stale = D.last_check ? daysTo(D.last_check) : null;
   var h = '<div class="kpi-grid">' +
     kpi("Last check", D.last_check ? d(D.last_check) : "never", stale != null && stale < -1 ? -stale + " days ago" : "up to date", stale != null && stale < -1 ? "kpi--alert" : "") +

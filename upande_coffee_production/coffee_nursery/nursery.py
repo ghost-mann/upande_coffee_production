@@ -4,16 +4,19 @@
 """Coffee nursery: shared rules for lots, consignments, reservations and the
 /coffee-nursery dashboard.
 
-A Nursery Lot is one variety sown on one bed from one seed consignment. Its
+A Nursery Lot is one batch sown on one or more beds, one row per bed and variety
+(each row may name its seed consignment). Its
 counts are worked out, never typed in, except the three the nursery staff
 actually count: seeds bedded, germinated and potted. Everything that happens
-afterwards (sick bed, quarantine, losses, dispatch) is recorded on daily checks
+afterwards (sick bed / quarantine, losses, dispatch) is recorded on daily checks
 and seedling dispatches and rolled up here.
 """
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, add_months, cint, date_diff, flt, get_first_day, getdate, nowdate
+
+SICK_BED = "Sick Bed / Quarantine"
 
 STEPS = [
 	"Seed Arrival",
@@ -93,8 +96,38 @@ def lot_dispatched(lot_name, exclude=None):
 	)
 
 
+def lot_dispatched_by_row(lot_name):
+	"""{lot_bed row name or '': qty} of submitted dispatches from a lot."""
+	return {
+		r[0] or "": cint(r[1])
+		for r in frappe.db.sql(
+			"""select i.lot_bed, sum(i.qty) from `tabSeedling Dispatch Item` i
+			join `tabSeedling Dispatch` d on d.name = i.parent
+			where i.lot = %s and d.docstatus = 1 group by i.lot_bed""",
+			lot_name,
+		)
+	}
+
+
+def lot_bed_rows(lot):
+	return frappe.get_all(
+		"Nursery Lot Bed",
+		filters={"parent": lot, "parenttype": "Nursery Lot"},
+		fields=["name", "bed", "potting_bed", "variety", "healthy", "in_sick_quarantine", "idx"],
+		order_by="idx asc",
+	)
+
+
+@frappe.whitelist()
+def lot_beds(lot):
+	frappe.has_permission("Nursery Lot", "read", throw=True)
+	return lot_bed_rows(lot)
+
+
 def compute_lot(doc):
 	s = settings()
+	if doc.get("beds"):
+		doc.consignment = doc.beds[0].consignment
 	today = getdate(nowdate())
 
 	# --- step plan
@@ -148,53 +181,68 @@ def compute_lot(doc):
 	doc.ready_date = dates.get("Ready")
 	# the counts the staff take go into the step rows too
 	for step, field in (("Seed Bedding", "seeds_sown"), ("Germination", "germinated"), ("Potting", "potted")):
-		if doc.get(field) and not have[step].qty:
-			have[step].qty = doc.get(field)
-		elif have[step].qty and not doc.get(field):
-			doc.set(field, have[step].qty)
+		n = sum(cint(r.get(field)) for r in (doc.get("beds") or []))
+		if n:
+			have[step].qty = n
 
-	# --- counts
-	sick = quar = losses = 0
+	# --- counts, per bed row: movements and dispatches name their row, else the first row
+	rows = doc.get("beds") or []
+	if not rows:
+		frappe.throw(_("Add at least one bed and variety to the lot."))
+	first = rows[0]
+	key = {r.name: r for r in rows if r.name}
+	def row_of(lot_bed):
+		return key.get(lot_bed) or first
+	tallies = {id(r): {"sick": 0, "losses": 0, "dispatched": 0} for r in rows}
 	for m in doc.movements:
 		q = cint(m.qty)
-		if m.movement == "To Sick Bed":
-			sick += q
-		elif m.movement == "Sick Bed Recovered":
-			sick -= q
-		elif m.movement == "To Quarantine":
-			quar += q
-		elif m.movement == "Quarantine Released":
-			quar -= q
+		t = tallies[id(row_of(m.lot_bed))]
+		if m.movement in ("To Sick Bed / Quarantine", "To Sick Bed", "To Quarantine"):
+			t["sick"] += q
+		elif m.movement in ("Recovered / Released", "Sick Bed Recovered", "Quarantine Released"):
+			t["sick"] -= q
 		elif m.movement == "Loss":
-			losses += q
-			if m.from_area == "Sick Bed":
-				sick -= q
-			elif m.from_area == "Quarantine":
-				quar -= q
-	if sick < 0 or quar < 0:
-		frappe.throw(_("More plants are recorded leaving the sick bed or quarantine than were moved in."))
+			t["losses"] += q
+			if m.from_area and m.from_area != "Bed":
+				t["sick"] -= q
+	if not doc.is_new():
+		for lot_bed, qty in lot_dispatched_by_row(doc.name).items():
+			tallies[id(row_of(lot_bed))]["dispatched"] += qty
+	if any(t["sick"] < 0 for t in tallies.values()):
+		frappe.throw(_("More plants are recorded leaving the sick bed / quarantine than were moved in."))
 
+	for r in rows:
+		label = f"{r.variety} on {r.bed}"
+		sown = cint(r.seeds_sown)
+		if cint(r.germinated) > sown:
+			frappe.throw(_("{0}: germinated ({1}) is more than seeds bedded ({2}).").format(label, r.germinated, sown))
+		if cint(r.potted) > (cint(r.germinated) or sown):
+			frappe.throw(_("{0}: potted ({1}) is more than germinated.").format(label, r.potted))
+		t = tallies[id(r)]
+		base_count = cint(r.potted) or cint(r.germinated) or sown
+		alive = base_count - t["losses"] - t["dispatched"]
+		healthy = alive - t["sick"]
+		if healthy < 0:
+			frappe.throw(_("Lot {0}, {1}: losses, moves and dispatches ({2}) come to more than the {3} plants it holds.").format(
+				doc.name or "", label, t["losses"] + t["dispatched"] + t["sick"], base_count))
+		r.in_sick_quarantine, r.losses, r.dispatched, r.healthy = t["sick"], t["losses"], t["dispatched"], healthy
+
+	def total(f):
+		return sum(cint(r.get(f)) for r in rows)
+	# the lot keeps its first row's bed, variety and consignment so older reports still read
+	doc.bed, doc.potting_bed, doc.variety, doc.consignment = first.bed, first.potting_bed, first.variety, first.consignment
+	doc.seeds_sown, doc.germinated, doc.potted = total("seeds_sown"), total("germinated"), total("potted")
+	doc.in_sick_quarantine, doc.losses = total("in_sick_quarantine"), total("losses")
+	doc.dispatched, doc.healthy = total("dispatched"), total("healthy")
 	sown = cint(doc.seeds_sown)
-	if cint(doc.germinated) > sown:
-		frappe.throw(_("Germinated ({0}) is more than seeds bedded ({1}).").format(doc.germinated, sown))
-	if cint(doc.potted) > (cint(doc.germinated) or sown):
-		frappe.throw(_("Potted ({0}) is more than germinated.").format(doc.potted))
-	base_count = cint(doc.potted) or cint(doc.germinated) or sown
-	dispatched = 0 if doc.is_new() else lot_dispatched(doc.name)
-	alive = base_count - losses - dispatched
-	healthy = alive - sick - quar
-	if healthy < 0:
-		frappe.throw(
-			_("Lot {0}: losses, moves and dispatches ({1}) come to more than the {2} plants it holds.").format(
-				doc.name or "", losses + dispatched + sick + quar, base_count
-			)
-		)
-	doc.in_sick_bed, doc.in_quarantine, doc.losses = sick, quar, losses
-	doc.dispatched, doc.healthy = dispatched, healthy
+	base_all = sum(cint(r.potted) or cint(r.germinated) or cint(r.seeds_sown) for r in rows)
+	alive_all = doc.healthy + doc.in_sick_quarantine
 	doc.germination_rate = flt(cint(doc.germinated) * 100.0 / sown, 1) if sown and doc.germinated else 0
-	doc.success_rate = flt((alive + dispatched) * 100.0 / sown, 1) if sown else 0
-	doc.failure_rate = flt(((sown - base_count) + losses) * 100.0 / sown, 1) if sown else 0
-	doc.title = f"{doc.variety} · {doc.bed}"
+	doc.success_rate = flt((alive_all + doc.dispatched) * 100.0 / sown, 1) if sown else 0
+	doc.failure_rate = flt(((sown - base_all) + doc.losses) * 100.0 / sown, 1) if sown else 0
+	varieties = list(dict.fromkeys(r.variety for r in rows if r.variety))
+	beds = list(dict.fromkeys(r.bed for r in rows if r.bed))
+	doc.title = f"{' + '.join(varieties)} · {', '.join(beds)}"
 
 
 def refresh_lot(name):
@@ -230,7 +278,8 @@ def compute_consignment(doc):
 	if not doc.is_new():
 		doc.seeds_sown = cint(
 			frappe.db.sql(
-				"select coalesce(sum(seeds_sown),0) from `tabNursery Lot` where consignment=%s", doc.name
+				"""select coalesce(sum(b.seeds_sown),0) from `tabNursery Lot Bed` b
+				where b.consignment=%s and b.parenttype='Nursery Lot'""", doc.name
 			)[0][0]
 		)
 	doc.seeds_remaining = max(0, cint(doc.est_seeds) - cint(doc.seeds_sown))
@@ -311,12 +360,13 @@ def refresh_reservation(name):
 
 
 def _open_lots(bed=None):
-	filters = {"closed": 0}
-	lots = frappe.get_all(
-		"Nursery Lot",
-		filters=filters,
-		fields=["name", "bed", "potting_bed", "variety", "stage", "healthy", "in_sick_bed", "in_quarantine"],
-		order_by="creation asc",
+	"""One entry per bed row of every open lot: name is the lot, lot_bed the row."""
+	lots = frappe.db.sql(
+		"""select l.name, b.name as lot_bed, b.bed, b.potting_bed, b.variety, l.stage,
+			b.healthy, b.in_sick_quarantine
+		from `tabNursery Lot` l join `tabNursery Lot Bed` b on b.parent = l.name and b.parenttype = 'Nursery Lot'
+		where l.closed = 0 order by l.creation asc, b.idx asc""",
+		as_dict=True,
 	)
 	if bed:
 		lots = [l for l in lots if bed in (l.bed, l.potting_bed)]
@@ -332,7 +382,7 @@ def _where(lot):
 
 @frappe.whitelist()
 def daily_check_rows(section=None):
-	"""One row per open lot on each active bed (plus each sick bed and
+	"""One row per open lot bed row on each active bed (plus each sick bed /
 	quarantine area), with today's water need filled in."""
 	frappe.has_permission("Nursery Daily Check", "create", throw=True)
 	s = settings()
@@ -347,12 +397,11 @@ def daily_check_rows(section=None):
 	by_bed = {}
 	for l in lots:
 		by_bed.setdefault(_where(l), []).append(l)
-	sick_total = sum(cint(l.in_sick_bed) for l in lots)
-	quar_total = sum(cint(l.in_quarantine) for l in lots)
+	sick_total = sum(cint(l.in_sick_quarantine) for l in lots)
 	rows = []
 	for b in beds:
-		if b.bed_type in ("Sick Bed", "Quarantine"):
-			n = sick_total if b.bed_type == "Sick Bed" else quar_total
+		if b.bed_type == SICK_BED:
+			n = sick_total
 			rows.append({"bed": b.name, "water_required_l": flt(n * per_1000 / 1000.0, 1)})
 			continue
 		for l in by_bed.get(b.name, []):
@@ -362,6 +411,7 @@ def daily_check_rows(section=None):
 				{
 					"bed": b.name,
 					"lot": l.name,
+					"lot_bed": l.lot_bed,
 					"variety": l.variety,
 					"water_required_l": flt(cint(l.healthy) * per_1000 / 1000.0, 1),
 				}
@@ -385,18 +435,31 @@ def lot_available(lot):
 	return cint(frappe.db.get_value("Nursery Lot", lot, "healthy"))
 
 
+def pick_lot_bed(lot, variety=None, lot_bed=None):
+	"""The bed row a dispatch takes from: the named one, else the row of that
+	variety with the most healthy plants, else the first row."""
+	rows = lot_bed_rows(lot)
+	if not rows:
+		return None
+	if lot_bed:
+		return next((r for r in rows if r.name == lot_bed), None)
+	pool = [r for r in rows if not variety or r.variety == variety] or rows
+	return max(pool, key=lambda r: cint(r.healthy))
+
+
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def lots_with_stock(doctype, txt, searchfield, start, page_len, filters):
 	"""Link search for dispatch rows: open lots that still hold healthy plants."""
 	variety = (filters or {}).get("variety")
-	cond = "and variety = %(variety)s" if variety else ""
+	cond = "and b.variety = %(variety)s" if variety else ""
 	return frappe.db.sql(
-		f"""select name, concat(variety, ' · ', bed), concat(healthy, ' healthy · ', stage)
-		from `tabNursery Lot`
-		where closed = 0 and healthy > 0 {cond}
-		and (name like %(txt)s or variety like %(txt)s or bed like %(txt)s)
-		order by field(stage, 'Ready', 'Hardening', 'Maintenance', 'Potting') desc, healthy desc
+		f"""select l.name, l.title, concat(sum(b.healthy), ' healthy · ', l.stage)
+		from `tabNursery Lot` l join `tabNursery Lot Bed` b on b.parent = l.name and b.parenttype = 'Nursery Lot'
+		where l.closed = 0 and b.healthy > 0 {cond}
+		and (l.name like %(txt)s or b.variety like %(txt)s or b.bed like %(txt)s)
+		group by l.name, l.title, l.stage, l.creation
+		order by field(l.stage, 'Ready', 'Hardening', 'Maintenance', 'Potting') desc, sum(b.healthy) desc
 		limit %(start)s, %(page_len)s""",
 		{"txt": f"%{txt}%", "variety": variety, "start": cint(start), "page_len": cint(page_len)},
 	)
@@ -420,14 +483,25 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	vcond = "and l.variety = %(variety)s" if variety else ""
 	capacity = cint(s.capacity)
 
+	# one entry per bed row of each lot: a lot holding two beds or varieties shows twice
+	vcond = "and b.variety = %(variety)s" if variety else ""
 	lots = _rows(
-		f"""select l.name, l.bed, l.potting_bed, l.variety, l.stage, l.seeds_sown, l.germinated, l.potted,
-			l.healthy, l.in_sick_bed, l.in_quarantine, l.losses, l.dispatched, l.success_rate,
-			l.failure_rate, l.germination_rate, l.days_behind, l.next_step, l.closed, l.consignment,
-			l.bedding_date, l.potting_date, l.intended_use
-		from `tabNursery Lot` l where 1=1 {vcond} order by l.creation""",
+		f"""select l.name, b.name as lot_bed, b.bed, b.potting_bed, b.variety, l.stage, b.seeds_sown,
+			b.germinated, b.potted, b.healthy, b.in_sick_quarantine, b.losses, b.dispatched,
+			l.success_rate, l.failure_rate, l.germination_rate, l.days_behind, l.next_step, l.closed,
+			b.consignment, l.bedding_date, l.potting_date, l.intended_use
+		from `tabNursery Lot` l join `tabNursery Lot Bed` b on b.parent = l.name and b.parenttype = 'Nursery Lot'
+		where 1=1 {vcond} order by l.creation, b.idx""",
 		p,
 	)
+	for l in lots:
+		# per-row rates, so a two-variety lot does not show one lot-wide figure twice
+		sown_r = cint(l.seeds_sown)
+		base_r = cint(l.potted) or cint(l.germinated) or sown_r
+		alive_r = cint(l.healthy) + cint(l.in_sick_quarantine)
+		l.germination_rate = flt(cint(l.germinated) * 100.0 / sown_r, 1) if sown_r and l.germinated else 0
+		l.success_rate = flt((alive_r + cint(l.dispatched)) * 100.0 / sown_r, 1) if sown_r else 0
+		l.failure_rate = flt(((sown_r - base_r) + cint(l.losses)) * 100.0 / sown_r, 1) if sown_r else 0
 	steps = _rows(
 		"""select parent, step, planned_date, actual_date, days_late, qty
 		from `tabNursery Lot Step` where parenttype='Nursery Lot' order by parent, idx"""
@@ -438,7 +512,7 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	open_lots = [l for l in lots if not l.closed]
 	for l in lots:
 		l.steps = by_lot.get(l.name, [])
-		l.alive = cint(l.healthy) + cint(l.in_sick_bed) + cint(l.in_quarantine)
+		l.alive = cint(l.healthy) + cint(l.in_sick_quarantine)
 		l.where = _where(l)
 
 	alive = sum(l.alive for l in open_lots)
@@ -451,12 +525,11 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		"capacity": capacity,
 		"alive": alive,
 		"healthy": healthy,
-		"sick": sum(cint(l.in_sick_bed) for l in open_lots),
-		"quarantine": sum(cint(l.in_quarantine) for l in open_lots),
+		"sick": sum(cint(l.in_sick_quarantine) for l in open_lots),
 		"ready": ready,
 		"seeds_bedded": sum(cint(l.seeds_sown) for l in open_lots),
-		"open_lots": len(open_lots),
-		"late_lots": sum(1 for l in open_lots if cint(l.days_behind) > 0),
+		"open_lots": len({l.name for l in open_lots}),
+		"late_lots": len({l.name for l in open_lots if cint(l.days_behind) > 0}),
 		"utilisation": flt(alive * 100.0 / capacity, 1) if capacity else 0,
 		"dispatched": dispatched_all,
 		"success": flt(sum(l.alive + cint(l.dispatched) for l in lots) * 100.0 / sown_all, 1) if sown_all else 0,
@@ -473,7 +546,7 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	stages = []
 	for st in STAGES[:-1]:
 		these = [l for l in open_lots if l.stage == st]
-		stages.append({"stage": st, "lots": len(these), "plants": sum(l.alive for l in these),
+		stages.append({"stage": st, "lots": len({l.name for l in these}), "plants": sum(l.alive for l in these),
 		               "seeds": sum(cint(l.seeds_sown) for l in these)})
 
 	varieties = {}
@@ -498,15 +571,13 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	for b in beds:
 		b.lots = [
 			{"name": l.name, "variety": l.variety, "stage": l.stage, "healthy": l.healthy,
-			 "sick": l.in_sick_bed, "quarantine": l.in_quarantine}
+			 "sick": l.in_sick_quarantine}
 			for l in open_lots
 			if l.where == b.name
 		]
-		b.plants = sum(cint(x["healthy"]) + cint(x["sick"]) + cint(x["quarantine"]) for x in b.lots)
-		if b.bed_type == "Sick Bed":
+		b.plants = sum(cint(x["healthy"]) + cint(x["sick"]) for x in b.lots)
+		if b.bed_type == SICK_BED:
 			b.plants = kpis["sick"]
-		elif b.bed_type == "Quarantine":
-			b.plants = kpis["quarantine"]
 		b.occupancy = flt(b.plants * 100.0 / cint(b.capacity), 1) if cint(b.capacity) else None
 
 	# allocation
@@ -550,7 +621,7 @@ def dashboard(from_date=None, to_date=None, variety=None):
 			sum(r.water_required_l) as water_required, sum(r.water_applied_l) as water_applied,
 			sum(case when r.weed_level in ('Moderate','Heavy') then 1 else 0 end) as weedy,
 			sum(case when r.weeded=1 then 1 else 0 end) as weeded,
-			sum(r.losses) as losses, sum(r.to_sick_bed) as to_sick, sum(r.to_quarantine) as to_quarantine
+			sum(r.losses) as losses, sum(r.to_sick_quarantine) as to_sick
 		from `tabNursery Daily Check` d join `tabNursery Daily Check Row` r on r.parent=d.name
 		where d.docstatus=1 and d.check_date between %(from)s and %(to)s
 		group by d.check_date order by d.check_date""",
@@ -693,13 +764,13 @@ def workspace_summary():
 	s = settings()
 	today = getdate(nowdate())
 	lots = frappe.db.sql(
-		"""select coalesce(sum(healthy),0), coalesce(sum(in_sick_bed),0), coalesce(sum(in_quarantine),0),
+		"""select coalesce(sum(healthy),0), coalesce(sum(in_sick_quarantine),0),
 			coalesce(sum(case when stage in ('Ready','Hardening') then healthy else 0 end),0),
 			coalesce(sum(case when days_behind > 0 then 1 else 0 end),0), count(*)
 		from `tabNursery Lot` where closed = 0"""
 	)[0]
-	healthy, sick, quar, ready, late, open_lots = (cint(x) for x in lots)
-	alive = healthy + sick + quar
+	healthy, sick, ready, late, open_lots = (cint(x) for x in lots)
+	alive = healthy + sick
 	last_check = frappe.db.sql("select max(check_date) from `tabNursery Daily Check` where docstatus=1")[0][0]
 	overdue = frappe.db.sql(
 		"""select count(*), coalesce(sum(balance_qty),0) from `tabSeedling Reservation`
@@ -722,7 +793,6 @@ def workspace_summary():
 		"healthy": healthy,
 		"ready": ready,
 		"sick": sick,
-		"quarantine": quar,
 		"open_lots": open_lots,
 		"late_lots": cint(late),
 		"utilisation": flt(alive * 100.0 / cint(s.capacity), 1) if cint(s.capacity) else 0,

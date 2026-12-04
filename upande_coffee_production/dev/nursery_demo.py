@@ -76,8 +76,7 @@ def run():
 		beds.append(("PB-%02d" % i, "Potting Bed", "Potting shade A" if i <= 5 else "Potting shade B", 30000, 30, 1.5))
 	beds += [("HB-01", "Hardening", "Hardening yard", 60000, 60, 1.5),
 	         ("HB-02", "Hardening", "Hardening yard", 60000, 60, 1.5),
-	         ("SICK-1", "Sick Bed", "Isolation", 4000, 10, 1.2),
-	         ("QUAR-1", "Quarantine", "Isolation", 3000, 8, 1.2)]
+	         ("SICK-1", "Sick Bed / Quarantine", "Isolation", 7000, 18, 1.2)]
 	for code, bt, sec, cap, ln, wd in beds:
 		frappe.get_doc({"doctype": "Nursery Bed", "bed_code": code, "bed_type": bt, "section": sec,
 		                "capacity": cap, "length_m": ln, "width_m": wd}).insert()
@@ -150,10 +149,16 @@ def run():
 			bed = seed_beds[k % len(seed_beds)]
 			pbed = pot_beds[(2 * k) % len(pot_beds)]
 			k += 1
-			lot = frappe.get_doc({"doctype": "Nursery Lot", "bed": bed, "variety": c.variety,
-			                      "consignment": c.name, "planned_start": c.expected_arrival,
-			                      "seeds_sown": sown, "potting_bed": pbed,
+			lot = frappe.get_doc({"doctype": "Nursery Lot", "planned_start": c.expected_arrival,
+			                      "beds": [{"bed": bed, "variety": c.variety, "consignment": c.name,
+			                                "seeds_sown": sown, "potting_bed": pbed}],
 			                      "intended_use": random.choice(["Mixed", "Mixed", "Infilling", "External Sale"])})
+			# the first lot is a mixed batch: a second variety on the next seed bed
+			other = next((o for o in cons if o.arrival_date and o.variety != c.variety), None) if not lots and part == 0 else None
+			if other:
+				lot.append("beds", {"bed": seed_beds[(k + 1) % len(seed_beds)], "variety": other.variety,
+				                    "consignment": other.name, "seeds_sown": int(sown * 0.4),
+				                    "potting_bed": pot_beds[(2 * k + 1) % len(pot_beds)]})
 			actual = getdate(c.arrival_date)
 			slip = 0
 			germ_pct = random.uniform(0.74, 0.9)
@@ -169,15 +174,19 @@ def run():
 				lot.append("steps", row)
 				prev = actual
 				if step == "Germination":
-					lot.germinated = int(sown * germ_pct)
+					for b in lot.beds:
+						b.germinated = int(b.seeds_sown * germ_pct)
 				if step == "Potting":
-					lot.potted = int(lot.germinated * pot_pct)
+					for b in lot.beds:
+						b.potted = int(b.germinated * pot_pct)
 					if getdate(actual) < add_days(today, -30) and random.random() < 0.6:
 						pass
 			lot.insert()
 			# hardening lots stand in the hardening yard
 			if lot.stage in ("Hardening", "Ready"):
 				lot.db_set("potting_bed", hard_beds[k % 2])
+				for b in lot.beds:
+					frappe.db.set_value("Nursery Lot Bed", b.name, "potting_bed", hard_beds[k % 2])
 			lots.append(lot.name)
 
 	# reservations
@@ -232,9 +241,7 @@ def run():
 				healthy = frappe.db.get_value("Nursery Lot", r["lot"], "healthy") or 0
 				if healthy > 2000:
 					if kind == "disease":
-						row["to_sick_bed"] = random.randint(10, 120)
-						if row["severity"] == "High":
-							row["to_quarantine"] = random.randint(5, 60)
+						row["to_sick_quarantine"] = random.randint(10, 120) + (random.randint(5, 60) if row["severity"] == "High" else 0)
 					row["losses"] = random.randint(0, 40)
 			elif r.get("lot") and random.random() < 0.15:
 				healthy = frappe.db.get_value("Nursery Lot", r["lot"], "healthy") or 0
@@ -247,13 +254,13 @@ def run():
 		if back % 7 == 0:
 			for name in lots:
 				lot = frappe.get_doc("Nursery Lot", name)
-				if lot.in_sick_bed > 20:
-					rec = int(lot.in_sick_bed * 0.5)
-					die = int(lot.in_sick_bed * 0.2)
-					lot.append("movements", {"date": d, "movement": "Sick Bed Recovered", "qty": rec, "cause": "Recovered"})
-					lot.append("movements", {"date": d, "movement": "Loss", "from_area": "Sick Bed", "qty": die, "cause": "Did not recover"})
-				if lot.in_quarantine > 10:
-					lot.append("movements", {"date": d, "movement": "Quarantine Released", "qty": int(lot.in_quarantine * 0.4), "cause": "Cleared"})
+				for b in lot.beds:
+					if b.in_sick_quarantine > 20:
+						rec = int(b.in_sick_quarantine * 0.5)
+						die = int(b.in_sick_quarantine * 0.2)
+						lot.append("movements", {"date": d, "movement": "Recovered / Released", "qty": rec, "cause": "Recovered", "lot_bed": b.name})
+						lot.append("movements", {"date": d, "movement": "Loss", "from_area": "Sick Bed / Quarantine", "qty": die,
+						                         "cause": "Did not recover", "lot_bed": b.name})
 				lot.save()
 
 	# monthly reviews

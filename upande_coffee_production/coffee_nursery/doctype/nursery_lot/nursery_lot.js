@@ -3,11 +3,8 @@
 
 frappe.ui.form.on("Nursery Lot", {
 	setup(frm) {
-		frm.set_query("consignment", () => ({
-			filters: frm.doc.variety ? { variety: frm.doc.variety } : {},
-		}));
-		frm.set_query("bed", () => ({ filters: { is_active: 1, bed_type: ["in", ["Seed Bed", "Potting Bed", "Hardening"]] } }));
-		frm.set_query("potting_bed", () => ({ filters: { is_active: 1, bed_type: ["in", ["Potting Bed", "Hardening"]] } }));
+		frm.set_query("bed", "beds", () => ({ filters: { is_active: 1, bed_type: ["in", ["Seed Bed", "Potting Bed", "Hardening"]] } }));
+		frm.set_query("potting_bed", "beds", () => ({ filters: { is_active: 1, bed_type: ["in", ["Potting Bed", "Hardening"]] } }));
 	},
 	refresh(frm) {
 		if (frm.is_new() || frm.doc.closed) return;
@@ -21,9 +18,12 @@ frappe.ui.form.on("Nursery Lot", {
 		frm.add_custom_button(__("Dispatch seedlings"), () => {
 			frappe.new_doc("Seedling Dispatch", {}, (d) => {
 				const row = frappe.model.add_child(d, "items");
+				const b = (frm.doc.beds || []).slice().sort((x, y) => y.healthy - x.healthy)[0] || {};
 				row.lot = frm.doc.name;
-				row.variety = frm.doc.variety;
-				row.available = frm.doc.healthy;
+				row.lot_bed = b.name;
+				row.variety = b.variety;
+				row.bed = b.potting_bed || b.bed;
+				row.available = b.healthy;
 			});
 		}, __("Create"));
 		frm.add_custom_button(__("Dashboard"), () => window.open("/coffee-nursery?tab=lots", "_blank"));
@@ -32,10 +32,13 @@ frappe.ui.form.on("Nursery Lot", {
 				__("{0} days behind plan — next: {1}", [frm.doc.days_behind, frm.doc.next_step]), "orange");
 		}
 	},
-	consignment(frm) {
-		if (frm.doc.consignment && !frm.doc.planned_start) {
-			frappe.db.get_value("Seed Consignment", frm.doc.consignment, "expected_arrival").then((r) => {
-				frm.set_value("planned_start", r.message.expected_arrival);
+});
+frappe.ui.form.on("Nursery Lot Bed", {
+	consignment(frm, cdt, cdn) {
+		const r = locals[cdt][cdn];
+		if (r.consignment && !frm.doc.planned_start) {
+			frappe.db.get_value("Seed Consignment", r.consignment, "expected_arrival").then((x) => {
+				frm.set_value("planned_start", x.message.expected_arrival);
 			});
 		}
 	},

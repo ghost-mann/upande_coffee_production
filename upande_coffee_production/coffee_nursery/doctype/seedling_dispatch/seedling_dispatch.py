@@ -6,7 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
 
-from upande_coffee_production.coffee_nursery.nursery import refresh_lot, refresh_reservation
+from upande_coffee_production.coffee_nursery.nursery import pick_lot_bed, refresh_lot, refresh_reservation
 
 
 class SeedlingDispatch(Document):
@@ -15,14 +15,20 @@ class SeedlingDispatch(Document):
 		for r in self.items:
 			if cint(r.qty) <= 0:
 				frappe.throw(_("Row {0}: quantity must be more than zero.").format(r.idx))
-			lot = frappe.db.get_value("Nursery Lot", r.lot, ["variety", "bed", "healthy", "closed"], as_dict=True)
-			if lot.closed:
+			if frappe.db.get_value("Nursery Lot", r.lot, "closed"):
 				frappe.throw(_("Row {0}: lot {1} is closed.").format(r.idx, r.lot))
-			r.variety, r.bed, r.available = lot.variety, lot.bed, cint(lot.healthy)
-			need[r.lot] = need.get(r.lot, 0) + cint(r.qty)
-			if self.docstatus == 0 and need[r.lot] > cint(lot.healthy):
+			want = r.variety if r.variety and not r.lot_bed else None
+			if self.reservation and not want and not r.lot_bed:
+				want = frappe.db.get_value("Seedling Reservation", self.reservation, "variety")
+			row = pick_lot_bed(r.lot, want, r.lot_bed)
+			if not row:
+				frappe.throw(_("Row {0}: lot {1} has no such bed row.").format(r.idx, r.lot))
+			r.lot_bed, r.variety, r.bed, r.available = row.name, row.variety, row.potting_bed or row.bed, cint(row.healthy)
+			need[row.name] = need.get(row.name, 0) + cint(r.qty)
+			if self.docstatus == 0 and need[row.name] > cint(row.healthy):
 				frappe.throw(
-					_("Lot {0} has {1} healthy seedlings; {2} asked for.").format(r.lot, lot.healthy, need[r.lot])
+					_("Lot {0} has {1} healthy {2} seedlings on {3}; {4} asked for.").format(
+						r.lot, row.healthy, row.variety, r.bed, need[row.name])
 				)
 		self.total_qty = sum(cint(r.qty) for r in self.items)
 		if self.reservation:

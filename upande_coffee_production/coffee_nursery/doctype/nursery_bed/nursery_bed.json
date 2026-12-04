@@ -35,7 +35,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Bed type",
-   "options": "Seed Bed\nPotting Bed\nSick Bed\nQuarantine\nHardening",
+   "options": "Seed Bed\nPotting Bed\nSick Bed / Quarantine\nHardening",
    "reqd": 1
   },
   {
@@ -99,7 +99,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-02 20:00:00.000000",
+ "modified": "2026-12-04 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Nursery",
  "name": "Nursery Bed",

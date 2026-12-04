@@ -4,3 +4,4 @@
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 upande_coffee_production.patches.copy_flowering_events
+upande_coffee_production.patches.merge_sick_quarantine_and_lot_beds

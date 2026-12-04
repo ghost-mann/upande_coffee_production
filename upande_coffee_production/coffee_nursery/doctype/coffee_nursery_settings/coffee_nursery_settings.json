@@ -162,7 +162,7 @@
    "description": "Dashboard flags a lot when this share of its plants is in the sick bed or quarantine",
    "fieldname": "sick_bed_alert_pct",
    "fieldtype": "Percent",
-   "label": "Sick bed alert %"
+   "label": "Sick bed / quarantine alert %"
   }
  ],
  "index_web_pages_for_search": 0,

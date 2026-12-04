@@ -9,6 +9,7 @@
   "movement",
   "from_area",
   "qty",
+  "lot_bed",
   "cause",
   "source"
  ],
@@ -27,7 +28,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Movement",
-   "options": "To Sick Bed\nSick Bed Recovered\nTo Quarantine\nQuarantine Released\nLoss",
+   "options": "To Sick Bed / Quarantine\nRecovered / Released\nLoss",
    "reqd": 1
   },
   {
@@ -38,7 +39,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Lost from",
-   "options": "Bed\nSick Bed\nQuarantine"
+   "options": "Bed\nSick Bed / Quarantine"
   },
   {
    "columns": 1,
@@ -62,12 +63,20 @@
    "in_list_view": 1,
    "label": "From daily check",
    "read_only": 1
+  },
+  {
+   "fieldname": "lot_bed",
+   "fieldtype": "Data",
+   "label": "Lot bed row",
+   "description": "Which bed row of the lot; empty = the first row",
+   "in_list_view": 0,
+   "hidden": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2026-12-02 20:00:00.000000",
+ "modified": "2026-12-04 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Nursery",
  "name": "Nursery Lot Movement",
