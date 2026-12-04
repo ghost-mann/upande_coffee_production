@@ -1,0 +1,83 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "group",
+  "tree_no",
+  "primaries",
+  "secondaries",
+  "clusters",
+  "berries_per_cluster",
+  "berries"
+ ],
+ "fields": [
+  {
+   "fieldname": "group",
+   "fieldtype": "Int",
+   "label": "Group",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "tree_no",
+   "fieldtype": "Int",
+   "label": "Tree",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "primaries",
+   "fieldtype": "Int",
+   "label": "Primary branches",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "secondaries",
+   "fieldtype": "Float",
+   "label": "Secondaries per primary",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "clusters",
+   "fieldtype": "Float",
+   "label": "Clusters per secondary",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "berries_per_cluster",
+   "fieldtype": "Float",
+   "label": "Berries per cluster",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "berries",
+   "fieldtype": "Int",
+   "label": "Berries on tree",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Berry Estimate Tree",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

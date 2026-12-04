@@ -1,0 +1,150 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cost_center",
+  "section_name",
+  "farm",
+  "cb_1",
+  "total_ha",
+  "total_live",
+  "total_potential",
+  "total_dead",
+  "total_missing",
+  "sb_blocks",
+  "blocks",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost center",
+   "options": "Cost Center",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_name",
+   "fieldtype": "Data",
+   "label": "Section",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "label": "Farm",
+   "options": "Farm",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_ha",
+   "fieldtype": "Float",
+   "label": "Total ha",
+   "read_only": 1,
+   "in_list_view": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "total_live",
+   "fieldtype": "Int",
+   "label": "Live trees",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_potential",
+   "fieldtype": "Int",
+   "label": "Potential trees",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_dead",
+   "fieldtype": "Int",
+   "label": "Dead",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_missing",
+   "fieldtype": "Int",
+   "label": "Missing trees",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "sb_blocks",
+   "fieldtype": "Section Break",
+   "label": "Blocks"
+  },
+  {
+   "fieldname": "blocks",
+   "fieldtype": "Table",
+   "label": "Blocks",
+   "options": "Coffee Section Block"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Section",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest User",
+   "write": 1
+  }
+ ],
+ "autoname": "field:cost_center",
+ "naming_rule": "By fieldname",
+ "title_field": "section_name",
+ "show_title_field_in_link": 1
+}

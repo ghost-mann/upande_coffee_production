@@ -23,7 +23,8 @@
   "sb_items",
   "breakdown",
   "total_cost",
-  "notes"
+  "notes",
+  "source_flowering_event"
  ],
  "fields": [
   {
@@ -47,8 +48,8 @@
   {
    "fieldname": "section",
    "fieldtype": "Link",
-   "label": "Section (cost center)",
-   "options": "Cost Center",
+   "label": "Section",
+   "options": "Coffee Section",
    "in_standard_filter": 1
   },
   {
@@ -149,11 +150,18 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "source_flowering_event",
+   "fieldtype": "Data",
+   "label": "Copied from flowering event",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-04 12:00:00.000000",
+ "modified": "2026-12-04 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Field",
  "name": "Key Coffee Event",

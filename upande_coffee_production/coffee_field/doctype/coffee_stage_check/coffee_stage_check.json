@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "block",
+  "check_date",
+  "checked_by",
+  "sb_mix",
+  "pre_flower",
+  "flowering",
+  "pin_head",
+  "cb_1",
+  "bean_expansion",
+  "hardening",
+  "ripening",
+  "harvested",
+  "total_pct",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "block",
+   "fieldtype": "Link",
+   "label": "Block",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "check_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "default": "Today"
+  },
+  {
+   "fieldname": "checked_by",
+   "fieldtype": "Link",
+   "label": "Checked by",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "sb_mix",
+   "fieldtype": "Section Break",
+   "label": "Share of the block in each stage (must add to 100)"
+  },
+  {
+   "fieldname": "pre_flower",
+   "fieldtype": "Percent",
+   "label": "Pre-flower"
+  },
+  {
+   "fieldname": "flowering",
+   "fieldtype": "Percent",
+   "label": "Flowering"
+  },
+  {
+   "fieldname": "pin_head",
+   "fieldtype": "Percent",
+   "label": "Pin head"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bean_expansion",
+   "fieldtype": "Percent",
+   "label": "Bean expansion"
+  },
+  {
+   "fieldname": "hardening",
+   "fieldtype": "Percent",
+   "label": "Hardening"
+  },
+  {
+   "fieldname": "ripening",
+   "fieldtype": "Percent",
+   "label": "Ripening"
+  },
+  {
+   "fieldname": "harvested",
+   "fieldtype": "Percent",
+   "label": "Harvested"
+  },
+  {
+   "fieldname": "total_pct",
+   "fieldtype": "Percent",
+   "label": "Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Stage Check",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest User",
+   "write": 1
+  }
+ ],
+ "autoname": "CSC-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)"
+}

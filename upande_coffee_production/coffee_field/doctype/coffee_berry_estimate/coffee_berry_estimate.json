@@ -1,0 +1,207 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "block",
+  "estimate_date",
+  "counted_by",
+  "cb_1",
+  "ha",
+  "trees_per_ha",
+  "total_live",
+  "berries_per_kg",
+  "sb_trees",
+  "trees",
+  "sb_result",
+  "trees_counted",
+  "avg_berries_per_tree",
+  "berries_per_ha",
+  "cb_2",
+  "berries_block",
+  "kg_per_ha",
+  "kg_block",
+  "group_averages",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "block",
+   "fieldtype": "Link",
+   "label": "Block",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "estimate_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "counted_by",
+   "fieldtype": "Link",
+   "label": "Counted by",
+   "options": "User",
+   "default": "__user"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ha",
+   "fieldtype": "Float",
+   "label": "Block ha",
+   "precision": "2"
+  },
+  {
+   "fieldname": "trees_per_ha",
+   "fieldtype": "Float",
+   "label": "Trees per ha",
+   "precision": "0",
+   "description": "Live trees per ha from the census; change it if the block has changed"
+  },
+  {
+   "fieldname": "total_live",
+   "fieldtype": "Int",
+   "label": "Live trees in block"
+  },
+  {
+   "fieldname": "berries_per_kg",
+   "fieldtype": "Float",
+   "label": "Berries per kg cherry",
+   "precision": "0"
+  },
+  {
+   "fieldname": "sb_trees",
+   "fieldtype": "Section Break",
+   "label": "40 trees: 10 groups of 4",
+   "description": "Pick 40 trees at random across a hectare. Count each tree: primary branches, secondaries per primary, clusters per secondary, berries per cluster."
+  },
+  {
+   "fieldname": "trees",
+   "fieldtype": "Table",
+   "label": "Trees",
+   "options": "Coffee Berry Estimate Tree"
+  },
+  {
+   "fieldname": "sb_result",
+   "fieldtype": "Section Break",
+   "label": "Estimate"
+  },
+  {
+   "fieldname": "trees_counted",
+   "fieldtype": "Int",
+   "label": "Trees counted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "avg_berries_per_tree",
+   "fieldtype": "Float",
+   "label": "Average berries per tree",
+   "read_only": 1,
+   "precision": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "berries_per_ha",
+   "fieldtype": "Float",
+   "label": "Berries per ha",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "berries_block",
+   "fieldtype": "Float",
+   "label": "Berries in block",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "kg_per_ha",
+   "fieldtype": "Float",
+   "label": "Kg cherry per ha",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "kg_block",
+   "fieldtype": "Float",
+   "label": "Kg cherry in block",
+   "read_only": 1,
+   "precision": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "group_averages",
+   "fieldtype": "Small Text",
+   "label": "Group averages",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Berry Estimate",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Coffee Harvest User",
+   "write": 1
+  }
+ ],
+ "autoname": "CBE-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)"
+}

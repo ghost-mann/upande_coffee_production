@@ -1,0 +1,217 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "block",
+  "variety",
+  "ha",
+  "row_spacing_m",
+  "tree_spacing_m",
+  "year_planted",
+  "irrigated",
+  "cycle_year",
+  "cb_counts",
+  "mature",
+  "young",
+  "infills",
+  "dead",
+  "census_date",
+  "cb_calc",
+  "productive",
+  "total_live",
+  "capacity",
+  "expected_per_ha",
+  "potential",
+  "missing",
+  "spacing_shortfall",
+  "actual_per_ha",
+  "sheet_per_ha",
+  "sheet_potential",
+  "sheet_mismatch"
+ ],
+ "fields": [
+  {
+   "fieldname": "block",
+   "fieldtype": "Link",
+   "label": "Block",
+   "options": "Warehouse",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "variety",
+   "fieldtype": "Link",
+   "label": "Variety",
+   "options": "Coffee Variety Protocol",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "ha",
+   "fieldtype": "Float",
+   "label": "Ha",
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "row_spacing_m",
+   "fieldtype": "Float",
+   "label": "Row spacing (m)",
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "tree_spacing_m",
+   "fieldtype": "Float",
+   "label": "Tree spacing (m)",
+   "in_list_view": 1,
+   "columns": 1,
+   "precision": "2"
+  },
+  {
+   "fieldname": "year_planted",
+   "fieldtype": "Data",
+   "label": "Year planted"
+  },
+  {
+   "fieldname": "irrigated",
+   "fieldtype": "Check",
+   "label": "Irrigated"
+  },
+  {
+   "fieldname": "cycle_year",
+   "fieldtype": "Data",
+   "label": "Pruning cycle year"
+  },
+  {
+   "fieldname": "cb_counts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mature",
+   "fieldtype": "Int",
+   "label": "Mature"
+  },
+  {
+   "fieldname": "young",
+   "fieldtype": "Int",
+   "label": "Young"
+  },
+  {
+   "fieldname": "infills",
+   "fieldtype": "Int",
+   "label": "Infills"
+  },
+  {
+   "fieldname": "dead",
+   "fieldtype": "Int",
+   "label": "Dead"
+  },
+  {
+   "fieldname": "census_date",
+   "fieldtype": "Date",
+   "label": "Census date"
+  },
+  {
+   "fieldname": "cb_calc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "productive",
+   "fieldtype": "Int",
+   "label": "Productive",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_live",
+   "fieldtype": "Int",
+   "label": "Total live",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "capacity",
+   "fieldtype": "Int",
+   "label": "Capacity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_per_ha",
+   "fieldtype": "Float",
+   "label": "Expected per ha",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "potential",
+   "fieldtype": "Float",
+   "label": "Potential trees",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "missing",
+   "fieldtype": "Int",
+   "label": "Missing trees",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "spacing_shortfall",
+   "fieldtype": "Float",
+   "label": "Spacing shortfall",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "actual_per_ha",
+   "fieldtype": "Float",
+   "label": "Live per ha",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "sheet_per_ha",
+   "fieldtype": "Float",
+   "label": "Sheet per ha",
+   "read_only": 1,
+   "precision": "1"
+  },
+  {
+   "fieldname": "sheet_potential",
+   "fieldtype": "Float",
+   "label": "Sheet potential",
+   "read_only": 1,
+   "precision": "0"
+  },
+  {
+   "fieldname": "sheet_mismatch",
+   "fieldtype": "Check",
+   "label": "Differs from sheet",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Section Block",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1,
+ "permissions": []
+}

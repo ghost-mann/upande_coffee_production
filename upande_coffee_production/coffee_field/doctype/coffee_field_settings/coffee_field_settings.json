@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rain_farm",
+  "sections_parent_cost_center",
+  "cb_1",
+  "berries_per_kg_cherry",
+  "sb_stages",
+  "stage_lengths",
+  "sb_alias",
+  "variety_aliases"
+ ],
+ "fields": [
+  {
+   "fieldname": "rain_farm",
+   "fieldtype": "Link",
+   "label": "Rain from farm",
+   "options": "Farm",
+   "description": "Rain on the dashboard comes from this farm's Weather Readings (irrigation)"
+  },
+  {
+   "fieldname": "sections_parent_cost_center",
+   "fieldtype": "Link",
+   "label": "Sections are under",
+   "options": "Cost Center",
+   "description": "Each group cost center under this one is a coffee section; its child cost centers are the blocks"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "berries_per_kg_cherry",
+   "fieldtype": "Float",
+   "label": "Berries per kg cherry",
+   "default": "550",
+   "precision": "0"
+  },
+  {
+   "fieldname": "sb_stages",
+   "fieldtype": "Section Break",
+   "label": "Stages of development",
+   "description": "Days after flowering at which each stage ends, per variety. A variety without a row uses the defaults: flowering 14, pin head 56, bean expansion 126, hardening 196, ripening 259."
+  },
+  {
+   "fieldname": "stage_lengths",
+   "fieldtype": "Table",
+   "label": "Stage lengths",
+   "options": "Coffee Stage Length"
+  },
+  {
+   "fieldname": "sb_alias",
+   "fieldtype": "Section Break",
+   "label": "Census variety names"
+  },
+  {
+   "fieldname": "variety_aliases",
+   "fieldtype": "Table",
+   "label": "Variety aliases",
+   "options": "Coffee Variety Alias"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Coffee Field",
+ "name": "Coffee Field Settings",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 0,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 0,
+   "role": "Coffee Harvest Manager",
+   "share": 1,
+   "write": 1
+  }
+ ]
+}

@@ -21,7 +21,7 @@ after_install = "upande_coffee_production.setup.after_install"
 after_migrate = [
 	"upande_coffee_production.desk.ensure_desktop_icon",
 	"upande_coffee_production.coffee_nursery.nursery.ensure_settings",
-	"upande_coffee_production.coffee_field.events.ensure_event_types",
+	"upande_coffee_production.coffee_field.events.ensure_field_setup",
 ]
 
 scheduler_events = {
