@@ -191,6 +191,16 @@ a{color:inherit}
   .kpi-grid{grid-template-columns:repeat(2,1fr)}
   .kpi__value{font-size:22px}
 }
+.sband{display:flex;height:14px;min-width:46px;border-radius:3px;overflow:hidden;background:#f0efe9}.sband i{display:block;height:100%}
+.stagetbl td,.stagetbl th{padding:5px 4px}.stagetbl .ssec td{border-top:2px solid var(--hairline)}.stagetbl .sblk td:first-child{padding-left:16px;color:var(--ink-4)}
+.stagetbl .nowcol{background:rgba(196,48,43,.06)}
+.slegend{display:inline-flex;flex-wrap:wrap;gap:10px;margin-left:6px}.slegend span{display:inline-flex;align-items:center;gap:4px}.slegend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.evcal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.evcol{background:var(--surface);border-radius:10px;padding:8px;min-height:120px}
+.evcol__h{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.6px;color:var(--ink-mute);margin-bottom:6px}
+.evchip{display:block;background:var(--surface-2);border-left:4px solid #8a8780;border-radius:6px;padding:5px 7px;margin-bottom:6px;font:500 12px var(--meta);color:var(--ink-2);text-decoration:none}
+.evchip small{display:block;color:var(--ink-mute);font-size:11px}.evchip.done{opacity:.55}.evchip.over{box-shadow:inset 0 0 0 1px var(--neg)}
+.evkey{display:inline-flex;align-items:center;gap:4px;margin-left:8px}.evkey i{width:10px;height:10px;border-radius:2px;display:inline-block}
+@media (max-width:900px){.evcal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
 /* field production additions */
@@ -225,21 +235,18 @@ a{color:inherit}
 <aside class="sidebar">
   <a class="sidebar__logo" href="/app/coffee-production"><img src="/assets/upande_coffee_production/images/upande-coffee-production-logo.svg" alt=""><span>Field Production</span></a>
   <nav class="sidebar__nav" id="nav">
-    <div class="sb-sec">Season</div>
+    <div class="sb-sec">Farm</div>
     <button class="snav on" data-view="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Overview</span></button>
-    <button class="snav" data-view="blocks"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Blocks</span></button>
-    <button class="snav" data-view="flowering"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 6 10 4 12 2c2 2 0 4 0 7.5zM14.5 12c3.5 0 5.5-2 7.5 0-2 2-4 0-7.5 0zM12 14.5c0 3.5 2 5.5 0 7.5-2-2 0-4 0-7.5zM9.5 12C6 12 4 14 2 12c2-2 4 0 7.5 0z"/></svg><span>Rain &amp; flowering</span></button>
-    <button class="snav" data-view="ripeness"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/><path d="M8 10c0-3 2-6 4-7 2 1 4 4 4 7"/></svg><span>Ripeness</span></button>
-    <button class="snav" data-view="picking"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.5 13h-9z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>Picking rounds</span></button>
-    <button class="snav" data-view="forecast"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Forecast</span></button>
-    <button class="snav" data-view="losses"><svg viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Crop losses</span></button>
+    <button class="snav" data-view="sections"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span>Sections &amp; blocks</span></button>
+    <button class="snav" data-view="events"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Key coffee events</span></button>
+    <button class="snav" data-view="stages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M12 9.5C12 6 10 4 12 2c2 2 0 4 0 7.5zM14.5 12c3.5 0 5.5-2 7.5 0-2 2-4 0-7.5 0zM12 14.5c0 3.5 2 5.5 0 7.5-2-2 0-4 0-7.5zM9.5 12C6 12 4 14 2 12c2-2 4 0 7.5 0z"/></svg><span>Stages of development</span></button>
+    <button class="snav" data-view="berry"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/><path d="M8 10c0-3 2-6 4-7 2 1 4 4 4 7"/></svg><span>Coffee berry estimate</span></button>
     <button class="snav" data-view="setup"><svg viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z"/><path d="M12 14c0-4 3-7 9-7 0 4-3 7-9 7z"/></svg><span>Varieties &amp; setup</span></button>
     <div class="sb-sec">Record</div>
-    <a class="snav" href="/app/coffee-ripeness-observation/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Ripeness walk</span></a>
-    <a class="snav" href="/app/coffee-picking-round/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Picking round</span></a>
-    <a class="snav" href="/app/coffee-rainfall-log/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Rainfall</span></a>
-    <a class="snav" href="/app/coffee-berry-sample/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Berry count</span></a>
-    <a class="snav" href="/app/coffee-crop-loss/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Crop loss</span></a>
+    <a class="snav" href="/app/key-coffee-event/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Key coffee event</span></a>
+    <a class="snav" href="/app/coffee-stage-check/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Stage check</span></a>
+    <a class="snav" href="/app/coffee-berry-estimate/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Berry estimate</span></a>
+    <a class="snav" href="/app/coffee-census-import/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Census import</span></a>
   </nav>
   <div class="sidebar__foot">
     <div class="avatar" id="sb-avatar">·</div>
@@ -251,6 +258,7 @@ a{color:inherit}
 <div class="page">
   <div class="toolbar">
     <label class="tpill" title="Season"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><select class="tsel" id="f-season"></select></label>
+    <label class="tpill" title="Stages from"><input class="tsel" type="date" id="f-from"></label><label class="tpill" title="Stages to"><input class="tsel" type="date" id="f-to"></label>
     <button class="iconbtn" id="btn-refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
   </div>
   <div class="pagehead">
@@ -264,12 +272,10 @@ a{color:inherit}
   <div id="err"></div>
 
   <section class="view on" id="v-overview"><div class="loading"><div class="spin"></div>Loading…</div></section>
-  <section class="view" id="v-blocks"></section>
-  <section class="view" id="v-flowering"></section>
-  <section class="view" id="v-ripeness"></section>
-  <section class="view" id="v-picking"></section>
-  <section class="view" id="v-forecast"></section>
-  <section class="view" id="v-losses"></section>
+  <section class="view" id="v-sections"></section>
+  <section class="view" id="v-events"></section>
+  <section class="view" id="v-stages"></section>
+  <section class="view" id="v-berry"></section>
   <section class="view" id="v-setup"></section>
 </div>
 
@@ -278,26 +284,22 @@ a{color:inherit}
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
 var D = null;
-var VIEWS = ["overview", "blocks", "flowering", "ripeness", "picking", "forecast", "losses", "setup"];
+var VIEWS = ["overview", "sections", "events", "stages", "berry", "setup"];
 var VIEW_TITLES = {
-  overview: ["Field production", "One season end to end: what the blocks should give, what they are giving and what is still to come"],
-  blocks: ["Blocks", "Census, expected crop, budget, berry count, picked and still to come, block by block"],
-  flowering: ["Rain & flowering", "Rain wakes the trees; each flowering sets a ripening window about eight months on"],
-  ripeness: ["Ripeness", "Weekly walks through each block: how much is ripe, and where cherry is being lost"],
-  picking: ["Picking rounds", "Pickers go through each block on a fixed interval while the crop is ripe"],
-  forecast: ["Forecast", "Week-by-week plan of cherry and pickers, against what came in"],
-  losses: ["Crop losses", "Disease, pests, weather and theft: kilograms and money lost"],
-  setup: ["Varieties & setup", "The yield curve each block is scaled from, and the season settings"]
+  overview: ["Field production", "The season so far: budget, what has been picked and weighed, what is still to come, and the rain"],
+  sections: ["Sections & blocks", "Each section's blocks from the census: area, spacing, live trees and the trees missing against the spacing"],
+  events: ["Key coffee events", "Pruning, weed control, pests & diseases, feeding, irrigation and flowering: what is due, overdue and done"],
+  stages: ["Stages of development", "How much of each block is flowering, at pin head, expanding, hardening and ripening, week by week"],
+  berry: ["Coffee berry estimate", "40 trees counted per block in 10 groups of 4: berries per tree, per hectare and kg of cherry"],
+  setup: ["Varieties & setup", "Variety coverage, stage lengths and the field settings"]
 };
 var NEW = {
-  overview: [["Ripeness walk", "/app/coffee-ripeness-observation/new"], ["Picking round", "/app/coffee-picking-round/new"]],
-  blocks: [["Block profile", "/app/coffee-block-profile/new"], ["Budget", "/app/coffee-budget"]],
-  flowering: [["Rainfall", "/app/coffee-rainfall-log/new"], ["Flowering", "/app/coffee-flowering-event/new"]],
-  ripeness: [["Ripeness walk", "/app/coffee-ripeness-observation/new"], ["All walks", "/app/coffee-ripeness-observation"]],
-  picking: [["Picking round", "/app/coffee-picking-round/new"], ["All rounds", "/app/coffee-picking-round"]],
-  forecast: [["Forecast week", "/app/coffee-production-forecast/new"], ["Override", "/app/coffee-forecast-override/new"]],
-  losses: [["Crop loss", "/app/coffee-crop-loss/new"], ["All losses", "/app/coffee-crop-loss"]],
-  setup: [["Variety", "/app/coffee-variety-protocol"], ["Settings", "/app/coffee-production-settings"]]
+  overview: [["Key coffee event", "/app/key-coffee-event/new"], ["Budget", "/app/coffee-budget"]],
+  sections: [["Import census", "/app/coffee-census-import/new"], ["Sections", "/app/coffee-section"]],
+  events: [["Key coffee event", "/app/key-coffee-event/new"], ["All events", "/app/key-coffee-event"]],
+  stages: [["Stage check", "/app/coffee-stage-check/new"], ["Flowering", "/app/key-coffee-event/new?event_type=Flowering"]],
+  berry: [["Berry estimate", "/app/coffee-berry-estimate/new"], ["All estimates", "/app/coffee-berry-estimate"]],
+  setup: [["Settings", "/app/coffee-field-settings"], ["Varieties", "/app/coffee-variety-protocol"]]
 };
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -383,6 +385,8 @@ function load() {
   $("err").innerHTML = "";
   var qp = new URLSearchParams();
   if ($("f-season").value) qp.set("season", $("f-season").value);
+  if ($("f-from").value) qp.set("from_date", $("f-from").value);
+  if ($("f-to").value) qp.set("to_date", $("f-to").value);
   return fetch("/api/method/upande_coffee_production.coffee_field.field.dashboard?" + qp, {
     credentials: "same-origin", headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }
   }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(msg(j) || "HTTP " + r.status); return j.message; }); })
@@ -393,6 +397,8 @@ function load() {
         (data.seasons.length ? data.seasons : [""]).forEach(function (s) { var o = document.createElement("option"); o.value = s; o.textContent = s || "No season yet"; sel.appendChild(o); });
       }
       sel.value = data.season.name || "";
+      if (!$("f-from").value) $("f-from").value = data.range.from;
+      if (!$("f-to").value) $("f-to").value = data.range.to;
       $("season").textContent = data.season.name ? "· " + d(data.season.start) + " – " + d(data.season.end) : "";
       render();
     })
@@ -406,182 +412,159 @@ function render() {
     catch (e) { $("v-" + v).innerHTML = '<div class="err">' + esc(e.message) + "</div>"; console.error(e); }
   });
 }
+function sec(name) { var s = (D.sections || []).filter(function (x) { return x.name === name; })[0]; return s ? s.section_name : blk(name); }
+function spacing(b) { return b.row_spacing_m && b.tree_spacing_m ? (+b.row_spacing_m) + " × " + (+b.tree_spacing_m) + " m" : "—"; }
+var STAGE_COLOR = {
+  "Pre-flower": "#e6e3da", "Flowering": "#e9b8d3", "Pin head": "#b7d3a8", "Bean expansion": "#6f9e5f",
+  "Hardening": "#3f6b33", "Ripening": "#c4302b", "Harvested": "#8a6437"
+};
+function band(mix) {
+  return '<span class="sband">' + D.stages.stages.map(function (s) {
+    var v = +mix[s] || 0; if (!v) return "";
+    return '<i style="width:' + v + "%;background:" + STAGE_COLOR[s] + '" title="' + esc(s) + ": " + pct(v) + '"></i>';
+  }).join("") + "</span>";
+}
+function legend() {
+  return '<div class="slegend">' + D.stages.stages.map(function (s) { return '<span><i style="background:' + STAGE_COLOR[s] + '"></i>' + esc(s) + "</span>"; }).join("") + "</div>";
+}
+var EV_PILL = { "Planned": "", "Done": "pill--leaf", "Overdue": "pill--neg" };
 
 /* ── views ───────────────────────────────────────────────────────────────── */
 var RENDER = {};
 
 RENDER.overview = function () {
   var T = D.totals, B = T.budget_kg || 0;
-  if (!T.blocks) return card("No blocks yet", "", empty("Start with a Coffee Variety Protocol and a Coffee Block Profile for each block. On a bench site, load the demo: upande_coffee_production.dev.production_demo.run"));
   var h = '<div class="kpi-grid">' +
     kpi("Budget", t(B), "season target cherry") +
-    kpi("Picked so far", t(T.picked_kg), (B ? pct(100 * T.picked_kg / B) + " of budget" : "") + " · weighbridge", "kpi--good", B ? 100 * T.picked_kg / B : null) +
-    kpi("Still to come", t(T.to_come_kg), "forecast, weeks ahead") +
-    kpi("Outlook", t(T.outlook_kg), B ? pct(100 * T.outlook_kg / B) + " of budget" : "", B && T.outlook_kg < B * 0.95 ? "kpi--alert" : "") +
-    kpi("Lost", t(T.lost_kg), kes(T.lost_value) + " at cherry price", T.lost_kg ? "kpi--alert" : "") +
-    kpi("Ready to pick", n(T.ready_blocks) + " / " + n(T.blocks), "blocks at Pick Now or Overdue") +
+    kpi("Picked so far", t(T.picked_kg), (B ? pct(100 * T.picked_kg / B) + " of budget · " : "") + "harvest log buckets", "kpi--good", B ? 100 * T.picked_kg / B : null) +
+    kpi("Harvested", t(T.harvested_kg), (B ? pct(100 * T.harvested_kg / B) + " of budget · " : "") + "weighed in", "", B ? 100 * T.harvested_kg / B : null) +
+    kpi("Still to come", t(T.to_come_kg), "budget − harvested") +
+    kpi("Ready to pick", t(T.ready_kg), "picked − harvested: picked, not yet weighed", T.ready_kg ? "kpi--alert" : "") +
+    kpi("Rain, last 30 days", n(T.rain_mm_30d) + " mm", T.rain_farm ? esc(T.rain_farm) + " weather readings" : "set the rain farm in settings") +
     "</div>";
-  h += card("How a season runs", "each step is a record in Upande Coffee; click to open it", flow());
-  var wk = D.weeks.filter(function (w) { return w.past; });
+  var wk = D.weeks || [];
+  var rain = (D.rain || []).slice(-120);
   h += '<div class="row-2-eq">' +
-    card("Cherry picked per week", "kg, from the weighbridge", bars(wk.map(function (w) { return dm(w.week); }), wk.map(function (w) { return w.actual; }), { x: "Week starting", y: "kg cherry", color: "url(#gAcc)" })) +
-    card("Outlook against budget", "picked + still to come, as % of each block's budget", hbars(D.blocks.filter(function (b) { return b.budget_kg; }).map(function (b) {
-      return [blk(b.block), 100 * (b.picked_kg + b.to_come_kg) / b.budget_kg];
-    }), { fmt: function (v) { return Math.round(v) + "%"; }, color: "linear-gradient(90deg,#9cbf8f,#2f5229)" })) + "</div>";
-  h += card("The crop, four ways", "the same season counted from the setup, the budget, the field and the weighbridge", hbars([
-    ["Expected (curve)", T.expected_kg], ["Budget", B], ["Berry count", T.berry_kg], ["Outlook", T.outlook_kg], ["Picked", T.picked_kg]
-  ], { fmt: t }) + '<div class="note">Expected comes from each block\'s variety curve and census; the berry count replaces it once the block has been counted; the outlook is what has been weighed plus the forecast for the weeks ahead.</div>');
+    card("Cherry weighed per week", "kg, from the pickups", bars(wk.map(function (w) { return dm(w.week); }), wk.map(function (w) { return w.kg; }), { x: "Week starting", y: "kg cherry", color: "url(#gAcc)" })) +
+    card("Rain", (T.rain_farm ? esc(T.rain_farm) + ", " : "") + "mm per day, last 120 days", bars(rain.map(function (r) { return dm(r.d); }), rain.map(function (r) { return r.mm; }), { x: "Day", y: "mm", color: "url(#gWater)", bw: 6, empty: "No weather readings for the rain farm." })) +
+    "</div>";
+  var withBudget = D.blocks.filter(function (b) { return b.budget_kg; });
+  h += '<div class="row-2-eq">' +
+    card("Harvested against budget", "per block", hbars(withBudget.map(function (b) { return [blk(b.block), 100 * b.harvested_kg / b.budget_kg]; }), { fmt: function (v) { return Math.round(v) + "%"; }, color: "linear-gradient(90deg,#9cbf8f,#2f5229)", empty: "No block budgets for this season." })) +
+    card("The farm", T.sections + " sections · " + T.blocks + " blocks", table(["", "#"], [
+      ["Area", n(T.ha) + " ha"], ["Live trees", n(T.live)], ["Potential at spacing", n(T.potential)], ["Missing trees", n(T.missing)],
+      ["Berry estimate", T.estimate_kg ? t(T.estimate_kg) : "—"], ["Overdue events", n((D.events.rows || []).filter(function (e) { return e.status === "Overdue"; }).length)]
+    ].map(function (r) { return "<tr>" + td(esc(r[0])) + td(esc(r[1]), 1) + "</tr>"; }))) +
+    "</div>";
   return h;
 };
-function flow() {
-  var c = D.counts || {}, T = D.totals;
-  var steps = [
-    ["Varieties", "Yield curve per variety: plateau kg/tree and the pruning cycle", D.varieties.length + " varieties", "/app/coffee-variety-protocol"],
-    ["Blocks", "Census: area, trees, gaps, age, cycle year → expected kg", T.blocks + " blocks · " + n(T.area_ha) + " ha", "/app/coffee-block-profile"],
-    ["Budget", "The season's target, per block", t(T.budget_kg), "/app/coffee-budget"],
-    ["Rain", "≥ 20 mm wakes the trees: flowering about 8 days later", D.rain.length + " rain days", "/app/coffee-rainfall-log"],
-    ["Flowering", "Each flush sets a ripening window ~32 weeks on", D.flowering.length + " events", "/app/coffee-flowering-event"],
-    ["Berry count", "Count nodes and berries; the block's own kg/tree", D.samples.length + " counts", "/app/coffee-berry-sample"],
-    ["Ripeness", "Weekly walk: Not Ready → Approaching → Pick Now → Overdue", D.ripeness.length + " walks", "/app/coffee-ripeness-observation"],
-    ["Forecast", "Kg and pickers needed, week by week", D.weeks.length + " weeks", "/app/coffee-production-forecast"],
-    ["Picking", "Rounds every " + D.settings.round_interval_days + " days; kg from the weighbridge", D.rounds.length + " rounds", "/app/coffee-picking-round"],
-    ["Losses", "Disease, pests, weather, theft", t(T.lost_kg), "/app/coffee-crop-loss"]
-  ];
-  return '<div class="flow">' + steps.map(function (s) {
-    return '<a href="' + s[3] + '"><b>' + esc(s[0]) + "</b><span>" + esc(s[1]) + "</span><em>" + esc(s[2]) + "</em></a>";
-  }).join("") + "</div>";
-}
 
-RENDER.blocks = function () {
+RENDER.sections = function () {
   var T = D.totals;
-  var h = '<div class="kpi-grid">' + kpi("Blocks", n(T.blocks), n(T.area_ha) + " ha") + kpi("Bearing trees", n(T.trees), n(T.gaps) + " gaps to infill") +
-    kpi("Expected", t(T.expected_kg), "from curve or berry count") + kpi("Budget", t(T.budget_kg), "season target") + "</div>";
-  var rows = D.blocks.map(function (b) {
-    var out = b.picked_kg + b.to_come_kg, vs = b.budget_kg ? 100 * out / b.budget_kg : 0;
-    return "<tr>" + td(link("Coffee Block Profile", b.name, blk(b.block))) + td(esc(b.variety || "")) + td(esc(b.cycle_year || "")) +
-      td(n(b.area_ha), 1) + td(n(b.effective_trees), 1) + td(pct(b.gap_pct), 1) +
-      td(n(b.expected_kg_cherry) + '<div class="note" style="margin:0">' + esc(b.yield_basis || "") + "</div>", 1) +
-      td(n(b.budget_kg), 1) + td(b.berry_kg ? n(b.berry_kg) : "—", 1) + td(n(b.picked_kg), 1) + td(n(b.to_come_kg), 1) +
-      td(b.budget_kg ? Math.round(vs) + "%" + pctbar(vs) : "—", 1) + td(ready(b.readiness)) + "</tr>";
+  if (!D.sections.length) return card("No sections yet", "", empty("Set 'Sections are under' in Coffee Field Settings, open any Coffee Section and press 'Load sections from cost centers'. Then import the census."));
+  var h = '<div class="kpi-grid">' +
+    kpi("Area", n(T.ha) + " ha", T.blocks + " blocks in " + T.sections + " sections") +
+    kpi("Live trees", n(T.live), n(T.potential) + " at spacing") +
+    kpi("Missing trees", n(T.missing), "potential − live: the infilling need", T.missing ? "kpi--alert" : "", T.potential ? 100 * T.missing / T.potential : null) +
+    kpi("Dead (counted)", n(T.dead), "") +
+    (T.mismatches ? kpi("Differs from sheet", n(T.mismatches), "blocks where the sheet's potential ≠ spacing × ha", "kpi--alert") : "") +
+    "</div>";
+  D.sections.forEach(function (s) {
+    var rows = D.blocks.filter(function (b) { return b.section === s.name; });
+    h += card(s.section_name, n(s.total_ha) + " ha · " + n(s.total_live) + " live · " + n(s.total_missing) + " missing · " + link("Coffee Section", s.name, "open"),
+      table(["Block", "Variety", "#Ha", "Spacing", "#Per ha (spacing)", "#Potential", "#Live", "#Dead", "#Missing", "#Live per ha", "Census"], rows.map(function (b) {
+        return "<tr>" + td(link("Warehouse", b.block, blk(b.block))) + td(esc(b.variety || "—")) + td(n2(b.ha), 1) + td(spacing(b)) +
+          td(n(b.expected_per_ha), 1) + td(n(b.potential) + (b.sheet_mismatch ? ' <span class="pill pill--neg" title="The census sheet says ' + n(b.sheet_potential) + '">sheet ' + short(b.sheet_potential) + "</span>" : ""), 1) +
+          td(n(b.total_live), 1) + td(n(b.dead), 1) + td(b.missing ? "<b>" + n(b.missing) + "</b>" : "0", 1) + td(n(b.actual_per_ha), 1) + td(d(b.census_date)) + "</tr>";
+      }), { nw: 1, empty: "No blocks in this section yet." }));
   });
-  h += card("Blocks this season", "kg cherry · outlook = picked + still to come", table(["Block", "Variety", "Cycle yr", "#ha", "#Trees", "#Gaps", "#Expected", "#Budget", "#Berry count", "#Picked", "#To come", "#Outlook vs budget", "Ripeness"], rows, { nw: true }));
+  return h;
+};
+function n2(v) { return (Math.round((+v || 0) * 100) / 100).toLocaleString("en-KE"); }
+
+RENDER.events = function () {
+  var E = D.events.rows || [], today = new Date().toISOString().slice(0, 10);
+  var over = E.filter(function (e) { return e.status === "Overdue"; });
+  var ahead = E.filter(function (e) { return e.status === "Planned"; });
+  var done = E.filter(function (e) { return e.status === "Done"; });
+  var h = '<div class="kpi-grid">' + kpi("Overdue", n(over.length), "planned date passed, not done", over.length ? "kpi--alert" : "") +
+    kpi("Due next 8 weeks", n(ahead.length), "") + kpi("Done, last 30 days", n(done.length), "", "kpi--good") + "</div>";
+  // 8-week calendar: a column per week, a chip per event coloured by its type
+  var start = new Date(today); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  var cols = [];
+  for (var i = 0; i < 8; i++) { var w = new Date(start); w.setDate(w.getDate() + 7 * i); cols.push(w.toISOString().slice(0, 10)); }
+  var colour = {}; (D.events.types || []).forEach(function (x) { colour[x.name] = x.colour || "#8a8780"; });
+  var cal = '<div class="evcal">' + cols.map(function (c, i) {
+    var end = cols[i + 1] || "9999";
+    var mine = E.filter(function (e) { var dd = String(e.done_date || e.planned_date).slice(0, 10); return dd >= c && dd < end; });
+    return '<div class="evcol"><div class="evcol__h">' + d(c) + "</div>" + mine.map(function (e) {
+      return '<a class="evchip ' + (e.status === "Done" ? "done" : e.status === "Overdue" ? "over" : "") + '" href="/app/key-coffee-event/' + encodeURIComponent(e.name) + '" style="border-left-color:' + (e.colour || colour[e.event_type] || "#8a8780") + '">' +
+        esc(e.event_type) + "<small>" + esc(e.block ? blk(e.block) : sec(e.section) || "whole farm") + "</small></a>";
+    }).join("") + "</div>";
+  }).join("") + "</div>";
+  h += card("Next 8 weeks", (D.events.types || []).map(function (x) { return '<span class="evkey"><i style="background:' + (x.colour || "#8a8780") + '"></i>' + esc(x.name) + "</span>"; }).join(" "), cal);
+  var row = function (e) {
+    return "<tr>" + td(link("Key Coffee Event", e.name, e.event_type)) + td(esc(e.block ? blk(e.block) : sec(e.section) || "—")) + td(d(e.planned_date)) +
+      td(d(e.done_date)) + td('<span class="pill ' + (EV_PILL[e.status] || "") + '">' + esc(e.status) + "</span>") + td(e.total_cost ? kes(e.total_cost) : "—", 1) + "</tr>";
+  };
+  h += '<div class="row-2-eq">' +
+    card("Overdue", "", table(["Event", "Where", "Planned", "Done", "Status", "#Cost"], over.map(row), { empty: "Nothing overdue." })) +
+    card("Done in the last 30 days", "", table(["Event", "Where", "Planned", "Done", "Status", "#Cost"], done.map(row), { empty: "Nothing done in the last 30 days." })) + "</div>";
   return h;
 };
 
-RENDER.flowering = function () {
-  var wk = {};
-  D.rain.forEach(function (r) { var dt = new Date(String(r.d).slice(0, 10)); dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); var k = dt.toISOString().slice(0, 10); wk[k] = (wk[k] || 0) + (+r.mm || 0); });
-  var ks = Object.keys(wk).sort();
-  var trig = D.rain.filter(function (r) { return +r.trig; });
-  var h = '<div class="kpi-grid">' + kpi("Rain days", n(D.rain.length), n(D.rain.reduce(function (a, r) { return a + (+r.mm || 0); }, 0)) + " mm in all") +
-    kpi("Flowering rains", n(trig.length), "days of 20 mm or more") + kpi("Flowerings", n(D.flowering.length), "recorded in the blocks") +
-    kpi("Ripening", D.settings.ripening_weeks + " wk", "flowering to peak · window " + D.settings.ripening_spread_weeks + " wk") + "</div>";
-  h += card("Rain per week", "mm, from the gauge", bars(ks.map(dm), ks.map(function (k) { return Math.round(wk[k]); }), { x: "Week starting", y: "mm", color: "url(#gWater)", maxLabels: 14 }));
-  h += card("Ripening windows", "each flowering, placed where its crop will ripen · red line is today", gantt());
-  h += card("Flowerings", "", table(["Block", "Flowered", "Intensity", "#% of block", "Peak", "Window"], D.flowering.map(function (f) {
-    return "<tr>" + td(link("Coffee Flowering Event", f.name, blk(f.block))) + td(d(f.flowering_date)) + td(esc(f.intensity || "")) + td(pct(f.pct_of_block), 1) + td(d(f.expected_peak_date)) + td(d(f.expected_from_date) + " – " + d(f.expected_to_date)) + "</tr>";
-  }), { nw: true }));
-  return h;
-};
-function gantt() {
-  if (!D.flowering.length) return empty("No flowering recorded.");
-  var lo = D.flowering.reduce(function (a, f) { return String(f.flowering_date) < a ? String(f.flowering_date) : a; }, "9999");
-  var hi = D.flowering.reduce(function (a, f) { return String(f.expected_to_date) > a ? String(f.expected_to_date) : a; }, String(D.today));
-  var span = Math.max(1, days(lo, hi));
-  function x(v) { return (100 * days(lo, v) / span).toFixed(2) + "%"; }
-  var byB = {}; D.flowering.forEach(function (f) { (byB[f.block] = byB[f.block] || []).push(f); });
-  var ticks = "", m = new Date(lo.slice(0, 7) + "-01");
-  while (m.toISOString().slice(0, 10) <= hi) { var iso = m.toISOString().slice(0, 10); if (iso >= lo) ticks += '<span style="left:' + x(iso) + '">' + mon(iso) + "</span>"; m.setMonth(m.getMonth() + 1); }
-  return '<div class="gantt">' + Object.keys(byB).sort().map(function (b) {
-    return '<div class="gantt__row"><div class="gantt__lbl">' + esc(blk(b)) + '</div><div class="gantt__track">' + byB[b].map(function (f, i) {
-      return '<i class="gantt__flower" style="left:' + x(f.flowering_date) + '" title="Flowered ' + d(f.flowering_date) + '"></i>' +
-        '<i class="gantt__bar' + (i ? " gantt__bar--2" : "") + '" style="left:' + x(f.expected_from_date) + ";width:calc(" + x(f.expected_to_date) + " - " + x(f.expected_from_date) + ')" title="' + esc(f.intensity) + ": ripe " + d(f.expected_from_date) + " – " + d(f.expected_to_date) + '"></i>';
-    }).join("") + '<i class="gantt__today" style="left:' + x(D.today) + '"></i></div></div>';
-  }).join("") + '<div class="gantt__axis"><div></div><div class="gantt__ticks">' + ticks + "</div></div></div>" +
-  '<div class="legend"><span><i style="background:#d9a5c9"></i>flowering</span><span><i style="background:#a8824d"></i>main crop ripe</span><span><i style="background:#4f7f45"></i>second flush ripe</span><span><i style="background:#c4302b"></i>today</span></div>';
-}
-
-RENDER.ripeness = function () {
-  var latest = D.blocks.filter(function (b) { return b.readiness; });
-  var cnt = function (s) { return latest.filter(function (b) { return b.readiness === s; }).length; };
-  var h = '<div class="kpi-grid">' + kpi("Pick now", n(cnt("Pick Now")), "blocks", "kpi--good") + kpi("Overdue", n(cnt("Overdue")), "cherry going over or dropping", cnt("Overdue") ? "kpi--alert" : "") +
-    kpi("Approaching", n(cnt("Approaching")), "blocks") + kpi("Not ready", n(cnt("Not Ready")), "blocks") + "</div>";
-  h += card("Latest walk per block", "share of cherry on the tree · readiness and risk are worked out from the mix", table(["Block", "Walked", "#Unripe", "#Ripe", "#Overripe", "#Dropped", "Readiness", "Risk"], latest.map(function (b) {
-    var r = D.ripeness.filter(function (x) { return x.block === b.block; }).slice(-1)[0];
-    return "<tr>" + td(link("Coffee Ripeness Observation", r.name, blk(b.block))) + td(d(r.obs_date)) + td(pct(r.pct_unripe), 1) + td(pct(r.pct_ripe), 1) + td(pct(r.pct_overripe), 1) + td(pct(r.pct_dropped), 1) + td(ready(r.readiness)) + td('<span class="pill ' + (r.quality_risk === "High" ? "pill--neg" : r.quality_risk === "Medium" ? "pill--warn" : "") + '">' + esc(r.quality_risk || "") + "</span>") + "</tr>";
-  }), { nw: true }));
-  h += card("Ripe cherry today", "% ripe at the last walk", hbars(latest.map(function (b) { return [blk(b.block), b.ripe_pct]; }), { fmt: function (v) { return Math.round(v) + "%"; }, color: "linear-gradient(90deg,#e9a39f,#b3261e)" }));
-  var first = D.blocks[0];
-  if (first) {
-    var ser = D.ripeness.filter(function (x) { return x.block === first.block; });
-    h += card("Ripe share through the season · " + blk(first.block), "% ripe at each walk", bars(ser.map(function (x) { return dm(x.obs_date); }), ser.map(function (x) { return x.pct_ripe; }), { x: "Walk", y: "% ripe", color: "url(#gWarn)", fmt: function (v) { return Math.round(v) + "%"; } }));
+RENDER.stages = function () {
+  var S = D.stages;
+  if (!D.blocks.length) return card("No blocks yet", "", empty("Load the sections and import the census first."));
+  var h = '<div class="note" style="margin-bottom:14px">Each flowering (a Key Coffee Event of type Flowering, with its % of the block) moves through the stages on the days set per variety in the settings. A Stage Check on a block replaces the projection from its date. ' +
+    (S.has_flowering ? "" : "<b>No flowering or stage check is recorded yet, so every block shows as pre-flower.</b>") + "</div>";
+  if (S.ripening_soon.length) {
+    h += card("Ripening soon", "blocks with " + 30 + "%+ ripening within 4 weeks", table(["Block", "Section", "Week", "#Ripening"], S.ripening_soon.map(function (r) {
+      return "<tr>" + td(esc(blk(r.block))) + td(esc(sec(r.section))) + td(d(r.week)) + td(pct(r.pct), 1) + "</tr>";
+    })));
   }
+  var weeks = S.weeks, now = weeks.indexOf(weeks.filter(function (w) { return w <= new Date().toISOString().slice(0, 10); }).slice(-1)[0]);
+  if (now < 0) now = 0;
+  var head = '<tr><th>Section / block</th>' + weeks.map(function (w, i) { return '<th class="' + (i === now ? "nowcol" : "") + '">' + dm(w) + "</th>"; }).join("") + "</tr>";
+  var body = "";
+  D.sections.forEach(function (s) {
+    var rows = S.sections[s.name] || [];
+    body += '<tr class="ssec"><td><b>' + esc(s.section_name) + "</b></td>" + rows.map(function (m, i) { return '<td class="' + (i === now ? "nowcol" : "") + '">' + band(m) + "</td>"; }).join("") + "</tr>";
+    D.blocks.filter(function (b) { return b.section === s.name; }).forEach(function (b) {
+      body += '<tr class="sblk"><td>' + esc(blk(b.block)) + "</td>" + (S.blocks[b.block] || []).map(function (m, i) { return '<td class="' + (i === now ? "nowcol" : "") + '">' + band(m) + "</td>"; }).join("") + "</tr>";
+    });
+  });
+  h += card("Stages by week", d(D.range.from) + " – " + d(D.range.to) + " · " + legend(), '<div class="tblwrap"><table class="tbl stagetbl"><thead>' + head + "</thead><tbody>" + body + "</tbody></table></div>");
+  // this week as numbers
+  h += card("This week", "% of each section in each stage", table(["Section"].concat(S.stages.map(function (s) { return "#" + s; })), D.sections.map(function (s) {
+    var m = (S.sections[s.name] || [])[now] || {};
+    return "<tr>" + td(esc(s.section_name)) + S.stages.map(function (st) { return td(m[st] ? pct(m[st]) : "—", 1); }).join("") + "</tr>";
+  })));
   return h;
 };
 
-RENDER.picking = function () {
-  var R = D.rounds;
-  var by = function (s) { return R.filter(function (r) { return r.status === s; }); };
-  var soon = by("Planned").filter(function (r) { return days(D.today, r.start_date) <= 14; });
-  var done = by("Completed");
-  var kgDone = done.reduce(function (a, r) { return a + (+r.cherry_kg || 0); }, 0);
-  var h = '<div class="kpi-grid">' + kpi("Completed", n(done.length), kg(kgDone)) + kpi("In progress", n(by("In Progress").length), "rounds open now") +
-    kpi("Next 14 days", n(soon.length), "rounds planned") + kpi("Per picker-day", n(done.reduce(function (a, r) { return a + (+r.kg_per_picker_day || 0); }, 0) / Math.max(1, done.length)) + " kg", "average, completed rounds") + "</div>";
-  var perBlock = {}; R.forEach(function (r) { perBlock[r.block] = (perBlock[r.block] || 0) + (+r.cherry_kg || 0); });
-  h += '<div class="row-2-eq">' + card("Picked per block", "kg cherry this season", hbars(Object.keys(perBlock).sort().map(function (b) { return [blk(b), perBlock[b]]; }))) +
-    card("Kg per picker-day", "completed rounds, average per block", hbars(Object.keys(perBlock).sort().map(function (b) {
-      var rs = done.filter(function (r) { return r.block === b; }); return [blk(b), rs.reduce(function (a, r) { return a + (+r.kg_per_picker_day || 0); }, 0) / Math.max(1, rs.length)];
-    }), { fmt: function (v) { return Math.round(v) + " kg"; }, color: "linear-gradient(90deg,#9cbf8f,#2f5229)" })) + "</div>";
-  var order = { "In Progress": 0, "Planned": 1, "Completed": 2, "Skipped": 3 };
-  h += card("Rounds", "every " + D.settings.round_interval_days + " days per block while the crop is ripe", table(["Block", "Round", "Status", "Start", "End", "#Cherry kg", "#Buckets", "#Pickers", "#Kg/picker-day"], R.slice().sort(function (a, b) {
-    return (order[a.status] - order[b.status]) || String(a.start_date).localeCompare(String(b.start_date));
-  }).map(function (r) {
-    return "<tr>" + td(link("Coffee Picking Round", r.name, blk(r.block))) + td("#" + r.round_number) + td(status(r.status)) + td(d(r.start_date)) + td(d(r.end_date)) + td(r.cherry_kg ? n(r.cherry_kg) : "—", 1) + td(r.buckets ? n(r.buckets) : "—", 1) + td(r.pickers ? n(r.pickers) : "—", 1) + td(r.kg_per_picker_day ? n(r.kg_per_picker_day) : "—", 1) + "</tr>";
-  }), { nw: true }));
-  return h;
-};
-
-RENDER.forecast = function () {
-  var W = D.weeks, past = W.filter(function (w) { return w.past; }), ahead = W.filter(function (w) { return !w.past; });
-  var f = past.reduce(function (a, w) { return a + w.forecast; }, 0), a = past.reduce(function (s, w) { return s + w.actual; }, 0);
-  var h = '<div class="kpi-grid">' + kpi("Forecast to date", t(f), "weeks already picked") + kpi("Actual to date", t(a), f ? pct(100 * a / f) + " of forecast" : "", a < f * 0.9 ? "kpi--alert" : "kpi--good") +
-    kpi("Still to come", t(ahead.reduce(function (s, w) { return s + w.forecast; }, 0)), ahead.length + " weeks ahead") +
-    kpi("Pickers next week", n(ahead.length ? ahead[0].workers : 0), "at " + n(D.settings.default_kg_per_worker) + " kg a day") + "</div>";
-  var lb = W.map(function (w) { return dm(w.week); });
-  h += '<div class="row-2-eq">' + card("Forecast per week", "kg cherry", bars(lb, W.map(function (w) { return w.forecast; }), { x: "Week starting", y: "kg forecast", color: "url(#gAcc)" })) +
-    card("Actual per week", "kg cherry, weighbridge", bars(lb, W.map(function (w) { return w.actual; }), { x: "Week starting", y: "kg picked", color: "url(#gLeaf)" })) + "</div>";
-  h += card("Pickers needed per week", "forecast kg ÷ kg a picker brings in a day", bars(lb, W.map(function (w) { return w.workers; }), { x: "Week starting", y: "pickers", color: "url(#gWater)" }));
-  h += card("Weeks", "", table(["Week", "#Forecast kg", "#Actual kg", "#Actual vs forecast", "#Pickers"], W.map(function (w) {
-    return "<tr>" + td(d(w.week)) + td(n(w.forecast), 1) + td(w.past ? n(w.actual) : "—", 1) + td(w.past && w.forecast ? Math.round(100 * w.actual / w.forecast) + "%" : "—", 1) + td(n(w.workers), 1) + "</tr>";
-  }), { nw: true }));
-  return h;
-};
-
-RENDER.losses = function () {
-  var L = D.losses, by = {};
-  L.forEach(function (x) { by[x.cause] = (by[x.cause] || 0) + (+x.est_kg_lost || 0); });
-  var h = '<div class="kpi-grid">' + kpi("Lost", t(D.totals.lost_kg), "estimated, cherry", D.totals.lost_kg ? "kpi--alert" : "") + kpi("Value", kes(D.totals.lost_value), "at " + kes(D.settings.cherry_price_per_kg) + "/kg") +
-    kpi("Events", n(L.length), "recorded") + "</div>";
-  h += card("Lost by cause", "kg cherry", hbars(Object.keys(by).map(function (k) { return [k, by[k]]; }).sort(function (a, b) { return b[1] - a[1]; }), { color: "linear-gradient(90deg,#e9a39f,#c4302b)" }));
-  h += card("Events", "kg = % of the block's expected crop", table(["Date", "Block", "Cause", "Severity", "#% of crop", "#Kg", "#KES", "Notes"], L.map(function (x) {
-    return "<tr>" + td(d(x.loss_date)) + td(link("Coffee Crop Loss", x.name, blk(x.block))) + td(esc(x.cause)) + td(esc(x.severity || "")) + td(pct(x.pct_of_crop), 1) + td(n(x.est_kg_lost), 1) + td(n(x.est_value_lost), 1) + td(esc(String(x.notes || "").replace("[demo]", "").trim())) + "</tr>";
-  }), { empty: "No losses recorded." }));
+RENDER.berry = function () {
+  var E = D.estimates || [];
+  var h = '<div class="note" style="margin-bottom:14px">Pick 40 trees at random across a hectare, in 10 groups of 4. For each tree count primary branches, secondaries per primary, clusters per secondary and berries per cluster; their product is the berries on the tree. Each group of 4 is averaged, then the 10 group averages are averaged. That average × live trees per ha gives berries per ha, × live trees in the block gives the block, and ÷ ' + n(D.settings.berries_per_kg) + " berries per kg gives kg of cherry.</div>";
+  h += '<div class="kpi-grid">' + kpi("Blocks counted", n(E.length) + " / " + n(D.blocks.length), "") +
+    kpi("Estimated crop", t(D.totals.estimate_kg), "latest count per block") + kpi("Budget", t(D.totals.budget_kg), "") + "</div>";
+  var byBlock = {}; D.blocks.forEach(function (b) { byBlock[b.block] = b; });
+  h += card("Latest estimate per block", "", table(["Block", "Date", "#Trees counted", "#Berries per tree", "#Berries per ha", "#Kg per ha", "#Kg in block", "#Budget", "#Harvested"], E.map(function (e) {
+    var b = byBlock[e.block] || {};
+    return "<tr>" + td(link("Coffee Berry Estimate", e.name, blk(e.block))) + td(d(e.estimate_date)) + td(n(e.trees_counted), 1) + td(n(e.avg_berries_per_tree), 1) +
+      td(short(e.berries_per_ha), 1) + td(n(e.kg_per_ha), 1) + td(t(e.kg_block), 1) + td(b.budget_kg ? t(b.budget_kg) : "—", 1) + td(b.harvested_kg ? t(b.harvested_kg) : "—", 1) + "</tr>";
+  }), { empty: "No berry estimate yet. Record one per block with + Berry estimate." }));
   return h;
 };
 
 RENDER.setup = function () {
-  var S = D.settings;
-  var h = card("Varieties", "the yield curve every block is scaled from", table(["Variety", "#Trees/ha", "#Plateau kg/tree", "#Measured", "#Counts", "Basis", "Cup"], D.varieties.map(function (v) {
-    return "<tr>" + td(link("Coffee Variety Protocol", v.name)) + td(n(v.trees_per_ha), 1) + td((+v.plateau_kg_cherry_per_tree || 0).toFixed(1), 1) + td(v.measured_plateau_kg ? (+v.measured_plateau_kg).toFixed(2) : "—", 1) + td(n(v.plateau_sample_count), 1) + td(esc(v.plateau_basis || "")) + td(esc(v.cup_potential || "")) + "</tr>";
-  })));
-  var cv = Object.keys(D.curves).filter(function (k) { return D.curves[k].length; })[0];
-  var curve = cv ? D.curves[cv] : [["YOUNG", 0], ["0-1", 10], ["1-2", 45], ["2-3", 85], ["3-4", 100], ["4-5", 90], ["5-6", 70]].map(function (r) { return { cycle_year: r[0], pct_of_plateau: r[1] }; });
-  h += '<div class="row-2-eq">' + card("Pruning-cycle curve" + (cv ? " · " + cv : " · default"), "% of the plateau yield in each year after stumping", bars(curve.map(function (r) { return r.cycle_year; }), curve.map(function (r) { return r.pct_of_plateau; }), { x: "Cycle year", y: "% of plateau", color: "url(#gLeaf)", values: true, fmt: function (v) { return Math.round(v) + "%"; } })) +
-    card("Season settings", '<a href="/app/coffee-production-settings">edit</a>', table(["Setting", "#Value"], [
-      ["Flowering to peak ripeness", S.ripening_weeks + " weeks"], ["Ripening window", S.ripening_spread_weeks + " weeks"], ["Days between picking rounds", S.round_interval_days],
-      ["Average cherry weight", S.avg_cherry_weight_g + " g"], ["Expected berry drop", pct(S.expected_drop_pct)], ["Cherry to parchment", S.cherry_to_parchment],
-      ["Cherry price", kes(S.cherry_price_per_kg) + "/kg"], ["Kg a picker brings in a day", S.default_kg_per_worker]
-    ].map(function (r) { return "<tr>" + td(esc(r[0])) + td(esc(r[1]), 1) + "</tr>"; }))) + "</div>";
+  var h = card("Variety coverage", "ha and blocks per variety, from the sections", table(["Variety", "#Ha", "#% of ha", "#Blocks", "#% of blocks", "#Live trees", "#Missing"], D.varieties.map(function (v) {
+    return "<tr>" + td(esc(v.variety)) + td(n2(v.ha), 1) + td(pct(v.pct_ha), 1) + td(n(v.blocks), 1) + td(pct(v.pct_blocks), 1) + td(n(v.live), 1) + td(n(v.missing), 1) + "</tr>";
+  }), { empty: "No blocks yet." }));
+  h += '<div class="row-2-eq">' + card("Variety share of the farm", "% of ha", hbars(D.varieties.map(function (v) { return [v.variety, v.pct_ha]; }), { fmt: function (v) { return pct(v); } })) +
+    card("Stage lengths", 'days after flowering at which each stage ends · <a href="/app/coffee-field-settings">edit</a>', table(["Variety", "#Flowering", "#Pin head", "#Expansion", "#Hardening", "#Ripening"], (D.settings.lengths || []).map(function (r) {
+      return "<tr>" + td(esc(r.variety)) + td(r.flowering, 1) + td(r.pin_head, 1) + td(r.bean_expansion, 1) + td(r.hardening, 1) + td(r.ripening, 1) + "</tr>";
+    }), { empty: "Defaults: 14, 56, 126, 196, 259 days." })) + "</div>";
   return h;
 };
 
@@ -599,7 +582,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".snav[data-view]"), func
   el.addEventListener("click", function () { show(el.getAttribute("data-view")); });
 });
 $("btn-refresh").addEventListener("click", load);
-["f-season"].forEach(function (id) { $(id).addEventListener("change", load); });
+["f-season", "f-from", "f-to"].forEach(function (id) { $(id).addEventListener("change", load); });
 show(new URLSearchParams(location.search).get("tab") || "overview");
 load();
 
