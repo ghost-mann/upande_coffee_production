@@ -566,7 +566,10 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		v["germination"] = flt(v["germinated"] * 100.0 / v["sown"], 1) if v["sown"] and v["germinated"] else 0
 
 	beds = _rows(
-		"select name, bed_type, section, capacity, is_active from `tabNursery Bed` order by bed_code"
+		"""select b.name, b.bed_type, b.variety, b.planting_date, b.length_tubes, b.tubes_across,
+			b.capacity, b.is_active, b.section, coalesce(cs.section_name, b.section) as section_name
+		from `tabNursery Bed` b left join `tabCoffee Section` cs on cs.name = b.section
+		order by coalesce(cs.section_name, b.section), b.bed_code"""
 	)
 	for b in beds:
 		b.lots = [

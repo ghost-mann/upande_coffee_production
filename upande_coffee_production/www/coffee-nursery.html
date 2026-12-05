@@ -129,8 +129,9 @@ a{color:inherit}
 .bed--Hardening{border-top-color:var(--leaf-700)}
 .bed--Sick-Bed{border-top-color:var(--warn)}
 .bed--Sick-Bed-Quarantine{border-top-color:var(--neg)}
-.bed__head{display:flex;justify-content:space-between;align-items:baseline}
-.bed__code{font:600 15px var(--sans);color:var(--ink)}
+.bed__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bed__head>span:last-child{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:flex-end;text-align:right}
+.bed__code{font:600 15px var(--sans);color:var(--ink);white-space:nowrap}
 .bed__type{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:1px;color:var(--ink-mute)}
 .bed__count{font:600 13px var(--mono);color:var(--ink)}
 .bed__count small{font:400 11px var(--meta);color:var(--ink-mute)}
@@ -139,6 +140,10 @@ a{color:inherit}
 .bed__lots{display:flex;flex-direction:column;gap:4px;font:400 11.5px var(--meta);color:var(--ink-3)}
 .bed__lots a{text-decoration:none}
 .bed__lots .lotline{display:flex;justify-content:space-between;gap:6px}
+.bed__meta{display:flex;flex-wrap:wrap;gap:4px 10px;font:400 11px var(--meta);color:var(--ink-mute)}
+.bed__meta b{font-weight:600;color:var(--ink-3)}
+.bed__edit{font:500 10.5px var(--sans);color:var(--ink-mute);text-decoration:none;border:1px solid var(--ink-faint);border-radius:99px;padding:1px 8px;margin-left:6px}
+.bed__edit:hover{color:var(--ink);border-color:var(--ink-3)}
 .bed--empty{opacity:.6}
 
 /* charts */
@@ -436,7 +441,7 @@ function dueTable(rows) {
 
 RENDER.beds = function () {
   var groups = {}, order = [];
-  D.beds.forEach(function (b) { var s = b.section || "Unsectioned"; if (!groups[s]) { groups[s] = []; order.push(s); } groups[s].push(b); });
+  D.beds.forEach(function (b) { var s = b.section_name || "No section"; if (!groups[s]) { groups[s] = []; order.push(s); } groups[s].push(b); });
   var alertPct = D.alert_pct || 5;
   var tot = D.beds.reduce(function (a, b) { return a + (b.plants || 0); }, 0);
   var h = '<div class="kpi-grid">' + kpi("Beds", D.beds.length, D.beds.filter(function (b) { return b.lots.length; }).length + " in use") +
@@ -449,7 +454,9 @@ RENDER.beds = function () {
         return '<div class="lotline"><span>' + link("Nursery Lot", l.name, l.variety) + " " + stagePill(l.stage) + "</span><span>" + n(l.healthy) + (bad ? ' <span class="pill pill--warn">sick ' + n(l.sick) + "</span>" : "") + "</span></div>";
       }).join("");
       return '<div class="bed bed--' + esc(b.bed_type.replace(/[ \/]+/g, "-")) + (b.plants ? "" : " bed--empty") + '">' +
-        '<div class="bed__head"><span class="bed__code">' + link("Nursery Bed", b.name) + '</span><span class="bed__type">' + esc(b.bed_type) + "</span></div>" +
+        '<div class="bed__head"><span class="bed__code">' + link("Nursery Bed", b.name) + '</span><span><span class="bed__type">' + esc(b.bed_type) + '</span><a class="bed__edit" href="/app/nursery-bed/' + encodeURIComponent(b.name) + '" title="Edit this bed">Edit</a></span></div>' +
+        '<div class="bed__meta">' + (b.variety ? "<b>" + esc(b.variety) + "</b>" : "") + (b.planting_date ? "<span>planted " + d(b.planting_date) + "</span>" : "") +
+        (b.length_tubes ? "<span>" + n(b.length_tubes) + (b.tubes_across ? " × " + n(b.tubes_across) : "") + " tubes</span>" : "") + "</div>" +
         '<div class="bed__count">' + n(b.plants) + (b.capacity ? " <small>of " + n(b.capacity) + " · " + pct(occ) + "</small>" : "") + "</div>" +
         (b.capacity ? '<div class="bed__meter"><i style="width:' + Math.min(100, occ || 0) + "%;" + ((occ || 0) > 100 ? "background:var(--neg)" : "") + '"></i></div>' : "") +
         '<div class="bed__lots">' + (lots || '<span style="color:var(--ink-mute)">' + (b.bed_type === "Sick Bed / Quarantine" ? "plants from all lots" : "empty") + "</span>") + "</div></div>";

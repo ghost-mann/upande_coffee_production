@@ -69,17 +69,19 @@ def run():
 			frappe.get_doc({"doctype": "Coffee Variety Protocol", "variety_name": v,
 			                "disease_resistant": 1 if v in ("Batian", "Ruiru 11") else 0}).insert()
 
+	# beds sit in the field's Coffee Sections (A to E on Endebess); none on a bare site
+	secs = frappe.get_all("Coffee Section", order_by="section_name", pluck="name") or [None]
 	beds = []
 	for i in range(1, 7):
-		beds.append(("SB-%02d" % i, "Seed Bed", "Germination shade", 20000, 20, 1.2))
+		beds.append(("SB-%02d" % i, "Seed Bed", secs[0], 400, 50))
 	for i in range(1, 11):
-		beds.append(("PB-%02d" % i, "Potting Bed", "Potting shade A" if i <= 5 else "Potting shade B", 30000, 30, 1.5))
-	beds += [("HB-01", "Hardening", "Hardening yard", 60000, 60, 1.5),
-	         ("HB-02", "Hardening", "Hardening yard", 60000, 60, 1.5),
-	         ("SICK-1", "Sick Bed / Quarantine", "Isolation", 7000, 18, 1.2)]
-	for code, bt, sec, cap, ln, wd in beds:
+		beds.append(("PB-%02d" % i, "Potting Bed", secs[0] if i <= 5 else secs[-1], 600, 50))
+	beds += [("HB-01", "Hardening", secs[-1], 1200, 50),
+	         ("HB-02", "Hardening", secs[-1], 1200, 50),
+	         ("SICK-1", "Sick Bed / Quarantine", secs[0], 175, 40)]
+	for code, bt, sec, ln, across in beds:
 		frappe.get_doc({"doctype": "Nursery Bed", "bed_code": code, "bed_type": bt, "section": sec,
-		                "capacity": cap, "length_m": ln, "width_m": wd}).insert()
+		                "length_tubes": ln, "tubes_across": across}).insert()
 
 	# purchases (seed purchases are linked to consignments below)
 	pur = [
@@ -319,5 +321,13 @@ def run():
 		d.insert()
 		d.submit()
 
+	# each bed shows the variety and planting date of its latest lot
+	for r in frappe.db.sql("""select lb.bed, lb.variety, l.bedding_date from `tabNursery Lot Bed` lb
+			join `tabNursery Lot` l on l.name = lb.parent order by l.bedding_date""", as_dict=True):
+		frappe.db.set_value("Nursery Bed", r.bed, {"variety": r.variety, "planting_date": r.bedding_date})
+	for r in frappe.db.sql("""select lb.potting_bed, lb.variety, l.potting_date from `tabNursery Lot Bed` lb
+			join `tabNursery Lot` l on l.name = lb.parent
+			where ifnull(lb.potting_bed, '') != '' and l.potting_date is not null order by l.potting_date""", as_dict=True):
+		frappe.db.set_value("Nursery Bed", r.potting_bed, {"variety": r.variety, "planting_date": r.potting_date})
 	frappe.db.commit()
 	print({dt: frappe.db.count(dt) for dt in DOCTYPES})

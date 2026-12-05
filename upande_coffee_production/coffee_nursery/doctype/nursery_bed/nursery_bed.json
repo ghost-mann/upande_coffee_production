@@ -6,16 +6,17 @@
  "engine": "InnoDB",
  "field_order": [
   "bed_code",
-  "bed_type",
+  "variety",
   "section",
+  "planting_date",
   "cb_1",
+  "bed_type",
   "capacity",
   "is_active",
   "sb_size",
-  "length_m",
-  "width_m",
+  "length_tubes",
   "cb_2",
-  "area_m2",
+  "tubes_across",
   "sb_notes",
   "notes"
  ],
@@ -29,6 +30,34 @@
    "unique": 1
   },
   {
+   "fieldname": "variety",
+   "fieldtype": "Link",
+   "options": "Coffee Variety Protocol",
+   "label": "Variety",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "What is planted on the bed now. Leave empty for an empty bed or the sick bed / quarantine area."
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Link",
+   "options": "Coffee Section",
+   "label": "Section",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Endebess Section A to E (Coffee Section)"
+  },
+  {
+   "fieldname": "planting_date",
+   "fieldtype": "Date",
+   "label": "Date of planting",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
    "default": "Seed Bed",
    "fieldname": "bed_type",
    "fieldtype": "Select",
@@ -39,22 +68,11 @@
    "reqd": 1
   },
   {
-   "description": "Shade house / block of beds",
-   "fieldname": "section",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Nursery section"
-  },
-  {
-   "fieldname": "cb_1",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "capacity",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Capacity (seedlings)"
+   "label": "Capacity (seedlings)",
+   "description": "Seedlings the bed holds. Worked out from length × width in tubes when both are given."
   },
   {
    "default": "1",
@@ -68,24 +86,22 @@
    "label": "Size"
   },
   {
-   "fieldname": "length_m",
-   "fieldtype": "Float",
-   "label": "Length (m)"
-  },
-  {
-   "fieldname": "width_m",
-   "fieldtype": "Float",
-   "label": "Width (m)"
+   "fieldname": "length_tubes",
+   "fieldtype": "Int",
+   "label": "Length (tubes)",
+   "non_negative": 1,
+   "description": "Tubes along the length of the bed"
   },
   {
    "fieldname": "cb_2",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "area_m2",
-   "fieldtype": "Float",
-   "label": "Area (m\u00b2)",
-   "read_only": 1
+   "fieldname": "tubes_across",
+   "fieldtype": "Int",
+   "label": "Width (tubes across)",
+   "non_negative": 1,
+   "description": "Optional. With the length, sets the capacity (length × width)."
   },
   {
    "fieldname": "sb_notes",
@@ -99,7 +115,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-04 16:00:00.000000",
+ "modified": "2026-12-05 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Coffee Nursery",
  "name": "Nursery Bed",
@@ -142,9 +158,10 @@
    "write": 1
   }
  ],
- "search_fields": "bed_type,section",
+ "search_fields": "variety,bed_type,section",
  "sort_field": "bed_code",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "allow_rename": 1
 }

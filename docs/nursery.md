@@ -7,7 +7,7 @@ App: **upande_coffee_production** (moved out of upande_coffee on 2026-12-02), mo
 | DocType | What it holds |
 |---|---|
 | Coffee Nursery Settings | Capacity (300,000), CSR / infilling / external sale shares (must add up to 100%), step timings, water per 1,000 seedlings, sick bed alert % |
-| Nursery Bed | Seed bed, potting bed, hardening, sick bed, quarantine; section, size, capacity |
+| Nursery Bed | Seed bed, potting bed, hardening, sick bed / quarantine; variety, section (link to Coffee Section A–E), date of planting, size in tubes, capacity |
 | Seed Consignment | Seed order per variety: expected vs actual arrival (days late + reason), kg, est. seeds, germination test, cost, seeds bedded / left |
 | Nursery Lot | One variety bedded on one bed from one consignment. Step plan (arrival → preparation → bedding → germination → potting → maintenance → hardening → ready) with planned / done dates and days late; counts (bedded, germinated, potted typed in; sick bed, quarantine, losses, dispatched, healthy worked out); germination / success / failure rate |
 | Nursery Daily Check (submit) | Per bed and lot: pests, disease, severity, action; water needed vs applied; weeds; losses and moves to sick bed / quarantine. Submitting writes the moves onto the lot; cancelling takes them off |

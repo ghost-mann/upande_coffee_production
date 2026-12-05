@@ -47,7 +47,7 @@ Who can use it: **System Manager** and **Coffee Harvest Manager** have full acce
 | Sick bed alert % | A lot is flagged on the bed map when this share of its plants is sick or in quarantine | 5 % |
 
 ### 3.2 Nursery Bed
-A physical bed. **Bed type** is one of Seed Bed, Potting Bed, Hardening, Sick Bed or Quarantine. It also holds the nursery section (shade house), size (area is worked out), capacity, and an Active tick. Sick Bed and Quarantine beds hold plants from every lot.
+A physical bed. Fill in the **bed code**, the **variety** planted on it, its **section** (pick Section A to E from the list: these are the estate's Coffee Sections, set up the same way as blocks), and the **date of planting**. **Bed type** is one of Seed Bed, Potting Bed, Hardening or Sick Bed / Quarantine. Size is counted in **tubes**: length in tubes and, if you like, width in tubes across. When both are given, the capacity is worked out as length × width; otherwise type the capacity in. To change a bed later, press **Edit** on its card in the Beds tab (or open it from All beds), change what you need and save. The bed code can be changed too, with Rename from the form's title. Sick Bed / Quarantine beds hold plants from every lot.
 
 ### 3.3 Seed Consignment (procurement)
 One order of seed for one variety.
@@ -156,7 +156,7 @@ The variety filter and date range sit at the top. The date range applies to dail
 | Tab | What it answers | How to read it |
 |---|---|---|
 | **Overview** | How full and how healthy is the nursery? | In the nursery vs capacity (with a bar), healthy, ready & hardening, sick bed/quarantine, success %, failure %, dispatched, lots behind plan. Charts: *Plants by stage* and *Allocation*. Table: success/failure by variety. *Due in the next 45 days* lists reservations as **covered** or **short** |
-| **Beds** | What is physically where? | One card per bed, grouped by section. Plants vs capacity (the bar turns red above 100 %), and each lot with its stage. An orange *sick* badge appears when a lot passes the sick-bed alert % |
+| **Beds** | What is physically where? | One card per bed, grouped by section (A to E), showing variety, planting date and size in tubes, with an **Edit** button. Plants vs capacity (the bar turns red above 100 %), and each lot with its stage. An orange *sick* badge appears when a lot passes the sick-bed alert % |
 | **Lots & timeline** | Which lots are late and how well each is doing | Click a lot to see its 8 steps: green = on time, amber = late, red = overdue and not done. Success and failure charts by variety. **Where the days are lost**: only the days each step *added* to the delay. *Seed Arrival* there means procurement |
 | **Daily checks** | Are checks happening, and what are they finding? | Last check date (red if stale), days with pests/disease, water applied as % of need, losses. Separate charts for water needed, water applied, beds with pests or disease, beds needing weeding, and plants lost. A pest & disease log sits underneath |
 | **Monthly review** | What does the nursery cost in labour and inputs, and are the plants growing? | Man-days, labour cost and fertiliser cost per month. Labour by activity and inputs applied for the latest month. Stage of development as lot × month (height, leaf pairs, stage) |
