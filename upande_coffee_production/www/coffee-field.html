@@ -437,7 +437,7 @@ RENDER.overview = function () {
   var h = '<div class="kpi-grid">' +
     kpi("Budget", t(B), "season target cherry") +
     kpi("Picked so far", t(T.picked_kg), (B ? pct(100 * T.picked_kg / B) + " of budget · " : "") + "harvest log buckets", "kpi--good", B ? 100 * T.picked_kg / B : null) +
-    kpi("Harvested", t(T.harvested_kg), (B ? pct(100 * T.harvested_kg / B) + " of budget · " : "") + "weighed in", "", B ? 100 * T.harvested_kg / B : null) +
+    kpi("Harvested", t(T.harvested_kg), (B ? pct(100 * T.harvested_kg / B) + " of budget · " : "") + (T.unassigned_kg ? "incl. " + t(T.unassigned_kg) + " with no block" : "weighed in"), "", B ? 100 * T.harvested_kg / B : null) +
     kpi("Still to come", t(T.to_come_kg), "budget − harvested") +
     kpi("Ready to pick", t(T.ready_kg), "picked − harvested: picked, not yet weighed", T.ready_kg ? "kpi--alert" : "") +
     kpi("Rain, last 30 days", n(T.rain_mm_30d) + " mm", T.rain_farm ? esc(T.rain_farm) + " weather readings" : "set the rain farm in settings") +

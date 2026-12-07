@@ -31,6 +31,11 @@ from upande_coffee_production.coffee_field.calc import (
 	week_starts,
 )
 
+# Pickup lines saved without a block (e.g. month-end catch-up weighings) still
+# count in the estate's picked and harvested totals, under this key, so the
+# totals match the Coffee dashboard; they never show as a block of their own.
+NO_BLOCK = "(no block)"
+
 RIPENING_SOON_PCT = 30
 RIPENING_SOON_WEEKS = 4
 
@@ -69,26 +74,26 @@ def season_harvest(f, t):
 	if not frappe.db.table_exists("Harvest Pickup Detail"):
 		return {}
 	weighed = {
-		r.block: r
+		(r.block or NO_BLOCK): r
 		for r in _rows(
-			"""select d.block, sum(d.weight_kg) kg, sum(d.bucket_count) buckets
+			"""select nullif(d.block, '') block, sum(d.weight_kg) kg, sum(d.bucket_count) buckets
 			from `tabHarvest Pickup Detail` d join `tabHarvest Pickup` p on p.name = d.parent
-			where p.docstatus = 1 and p.date between %(f)s and %(t)s group by d.block""",
+			where p.docstatus = 1 and p.date between %(f)s and %(t)s group by nullif(d.block, '')""",
 			{"f": f, "t": t},
 		)
-		if r.block
 	}
 	logged = {
-		r.block: flt(r.buckets)
+		(r.block or NO_BLOCK): flt(r.buckets)
 		for r in _rows(
-			"""select block, sum(bucket_count) buckets from `tabHarvest Log`
-			where docstatus < 2 and date between %(f)s and %(t)s group by block""",
+			"""select nullif(block, '') block, sum(bucket_count) buckets from `tabHarvest Log`
+			where docstatus < 2 and date between %(f)s and %(t)s group by nullif(block, '')""",
 			{"f": f, "t": t},
 		)
-		if r.block
 	}
-	tot_kg = sum(flt(w.kg) for w in weighed.values())
-	tot_b = sum(flt(w.buckets) for w in weighed.values())
+	# the estate rate comes from real blocks only: block-less catch-up weighings
+	# carry odd bucket counts (one is 9,225 kg for 5 buckets)
+	tot_kg = sum(flt(w.kg) for b, w in weighed.items() if b != NO_BLOCK)
+	tot_b = sum(flt(w.buckets) for b, w in weighed.items() if b != NO_BLOCK)
 	estate_rate = tot_kg / tot_b if tot_b else 0.0
 	out = {}
 	for b in set(weighed) | set(logged):
@@ -311,6 +316,7 @@ def dashboard(season=None, from_date=None, to_date=None):
 		"budget_kg": budget_total,
 		"picked_kg": round(picked, 1),
 		"harvested_kg": round(harvested, 1),
+		"unassigned_kg": round(flt(harvest.get(NO_BLOCK, {}).get("harvested_kg")), 1),
 		"to_come_kg": round(max(budget_total - harvested, 0), 1),
 		"ready_kg": round(max(picked - harvested, 0), 1),
 		"rain_mm_30d": round(rain_30, 1),
@@ -367,6 +373,7 @@ def workspace_summary():
 		"budget_kg": budget_total,
 		"picked_kg": round(picked, 1),
 		"harvested_kg": round(harvested, 1),
+		"unassigned_kg": round(flt(harvest.get(NO_BLOCK, {}).get("harvested_kg")), 1),
 		"to_come_kg": round(max(budget_total - harvested, 0), 1),
 		"ready_kg": round(max(picked - harvested, 0), 1),
 		"ready_blocks": len([h for h in harvest.values() if h["picked_kg"] > h["harvested_kg"]]),
