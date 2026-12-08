@@ -380,6 +380,49 @@ def _where(lot):
 	return lot.bed
 
 
+def bed_stage(age, s=None):
+	"""The stage a bed planted `age` days ago has reached on the settings'
+	timings, counting from seed bedding (the planting date)."""
+	off = step_offsets(s)
+	base = off["Seed Bedding"]
+	stage = "Seed Bedding"
+	for step in STEPS[STEPS.index("Seed Bedding"):]:
+		if age >= off[step] - base:
+			stage = STEP_STAGE[step]
+	return stage
+
+
+def bed_stock(s=None, today=None, open_lots=None):
+	"""Plants counted straight from the beds (2026-12-08): an active bed with a
+	variety and a planting date that no open lot stands on holds one plant per
+	tube, at the stage its age gives. The nursery records its stock bed by bed,
+	so without this every figure read 0 until somebody started lots."""
+	s = s or settings()
+	today = getdate(today or nowdate())
+	if open_lots is None:
+		open_lots = _open_lots()
+	used = set()
+	for l in open_lots:
+		used.add(l.bed)
+		if l.potting_bed:
+			used.add(l.potting_bed)
+	out = []
+	for b in frappe.get_all(
+		"Nursery Bed",
+		filters={"is_active": 1, "bed_type": ["!=", SICK_BED]},
+		fields=["name", "variety", "planting_date", "capacity", "length_tubes", "tubes_across"],
+	):
+		plants = cint(b.capacity) or cint(b.length_tubes) * cint(b.tubes_across)
+		if b.name in used or not b.variety or not b.planting_date or plants <= 0:
+			continue
+		age = date_diff(today, b.planting_date)
+		if age < 0:
+			continue
+		out.append(frappe._dict(bed=b.name, variety=b.variety, planting_date=str(b.planting_date),
+		                        age=age, plants=plants, stage=bed_stage(age, s)))
+	return out
+
+
 @frappe.whitelist()
 def daily_check_rows(section=None):
 	"""One row per open lot bed row on each active bed (plus each sick bed /
@@ -515,9 +558,12 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		l.alive = cint(l.healthy) + cint(l.in_sick_quarantine)
 		l.where = _where(l)
 
-	alive = sum(l.alive for l in open_lots)
-	healthy = sum(cint(l.healthy) for l in open_lots)
-	ready = sum(cint(l.healthy) for l in open_lots if l.stage in ("Ready", "Hardening"))
+	bstock = [b for b in bed_stock(s) if not variety or b.variety == variety]
+	bed_plants = sum(b.plants for b in bstock)
+	alive = sum(l.alive for l in open_lots) + bed_plants
+	healthy = sum(cint(l.healthy) for l in open_lots) + bed_plants
+	ready = sum(cint(l.healthy) for l in open_lots if l.stage in ("Ready", "Hardening")) + sum(
+		b.plants for b in bstock if b.stage in ("Ready", "Hardening"))
 	sown_all = sum(cint(l.seeds_sown) for l in lots)
 	dispatched_all = sum(cint(l.dispatched) for l in lots)
 
@@ -529,6 +575,8 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		"ready": ready,
 		"seeds_bedded": sum(cint(l.seeds_sown) for l in open_lots),
 		"open_lots": len({l.name for l in open_lots}),
+		"bed_stock_beds": len(bstock),
+		"bed_stock": bed_plants,
 		"late_lots": len({l.name for l in open_lots if cint(l.days_behind) > 0}),
 		"utilisation": flt(alive * 100.0 / capacity, 1) if capacity else 0,
 		"dispatched": dispatched_all,
@@ -546,8 +594,10 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	stages = []
 	for st in STAGES[:-1]:
 		these = [l for l in open_lots if l.stage == st]
-		stages.append({"stage": st, "lots": len({l.name for l in these}), "plants": sum(l.alive for l in these),
-		               "seeds": sum(cint(l.seeds_sown) for l in these)})
+		bs = [b for b in bstock if b.stage == st]
+		stages.append({"stage": st, "lots": len({l.name for l in these}),
+		               "plants": sum(l.alive for l in these) + sum(b.plants for b in bs),
+		               "beds": len(bs), "seeds": sum(cint(l.seeds_sown) for l in these)})
 
 	varieties = {}
 	for l in lots:
@@ -560,6 +610,11 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		v["losses"] += cint(l.losses)
 		v["dispatched"] += cint(l.dispatched)
 		v["failed"] += (cint(l.seeds_sown) - (cint(l.potted) or cint(l.germinated) or cint(l.seeds_sown))) + cint(l.losses)
+	for b in bstock:
+		v = varieties.setdefault(b.variety, {"variety": b.variety, "lots": 0, "sown": 0, "germinated": 0,
+		                                    "alive": 0, "losses": 0, "dispatched": 0, "failed": 0})
+		v["alive"] += b.plants
+		v["beds"] = v.get("beds", 0) + 1
 	for v in varieties.values():
 		v["success"] = flt((v["alive"] + v["dispatched"]) * 100.0 / v["sown"], 1) if v["sown"] else 0
 		v["failure"] = flt(v["failed"] * 100.0 / v["sown"], 1) if v["sown"] else 0
@@ -571,6 +626,7 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		from `tabNursery Bed` b left join `tabCoffee Section` cs on cs.name = b.section
 		order by coalesce(cs.section_name, b.section), b.bed_code"""
 	)
+	by_bed_stock = {b.bed: b for b in bstock}
 	for b in beds:
 		b.lots = [
 			{"name": l.name, "variety": l.variety, "stage": l.stage, "healthy": l.healthy,
@@ -579,6 +635,9 @@ def dashboard(from_date=None, to_date=None, variety=None):
 			if l.where == b.name
 		]
 		b.plants = sum(cint(x["healthy"]) + cint(x["sick"]) for x in b.lots)
+		b.stock = by_bed_stock.get(b.name)
+		if b.stock:
+			b.plants = b.stock.plants
 		if b.bed_type == SICK_BED:
 			b.plants = kpis["sick"]
 		b.occupancy = flt(b.plants * 100.0 / cint(b.capacity), 1) if cint(b.capacity) else None
@@ -611,6 +670,9 @@ def dashboard(from_date=None, to_date=None, variety=None):
 	for l in open_lots:
 		if l.stage in ("Ready", "Hardening"):
 			ready_by_variety[l.variety] = ready_by_variety.get(l.variety, 0) + cint(l.healthy)
+	for b in bstock:
+		if b.stage in ("Ready", "Hardening"):
+			ready_by_variety[b.variety] = ready_by_variety.get(b.variety, 0) + b.plants
 
 	consignments = _rows(
 		"""select name, variety, supplier, status, qty_kg, est_seeds, order_date, expected_arrival,
@@ -699,7 +761,7 @@ def dashboard(from_date=None, to_date=None, variety=None):
 		"from_date": str(from_date),
 		"to_date": str(to_date),
 		"alert_pct": flt(s.sick_bed_alert_pct),
-		"varieties_list": sorted({l.variety for l in lots}),
+		"varieties_list": sorted({l.variety for l in lots} | {b.variety for b in bed_stock(s)}),
 		"kpis": kpis,
 		"stages": stages,
 		"varieties": sorted(varieties.values(), key=lambda v: -v["sown"]),
@@ -773,6 +835,9 @@ def workspace_summary():
 		from `tabNursery Lot` where closed = 0"""
 	)[0]
 	healthy, sick, ready, late, open_lots = (cint(x) for x in lots)
+	bstock = bed_stock(s, today)
+	healthy += sum(b.plants for b in bstock)
+	ready += sum(b.plants for b in bstock if b.stage in ("Ready", "Hardening"))
 	alive = healthy + sick
 	last_check = frappe.db.sql("select max(check_date) from `tabNursery Daily Check` where docstatus=1")[0][0]
 	overdue = frappe.db.sql(
@@ -797,6 +862,7 @@ def workspace_summary():
 		"ready": ready,
 		"sick": sick,
 		"open_lots": open_lots,
+		"bed_stock_beds": len(bstock),
 		"late_lots": cint(late),
 		"utilisation": flt(alive * 100.0 / cint(s.capacity), 1) if cint(s.capacity) else 0,
 		"last_check": str(last_check) if last_check else None,
